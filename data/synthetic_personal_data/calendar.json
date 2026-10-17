@@ -1,0 +1,46 @@
+[
+  {
+    "id": "cal-001",
+    "title": "Oncology Follow-up with Dr. Sarah Jenkins",
+    "start_time": "2026-10-18T10:00:00",
+    "end_time": "2026-10-18T11:00:00",
+    "location": "UCSF Medical Center, 505 Parnassus Ave, Room 412",
+    "notes": "Bring previous MRI scans and updated insurance card for Aetna policy #883921. Fasting not required.",
+    "attendees": ["sarah.jenkins@ucsf.edu", "nitin.patient@icloud.com"],
+    "category": "Health & Medical",
+    "sensitivity": "HIGH"
+  },
+  {
+    "id": "cal-002",
+    "title": "Flight UA842 to London Heathrow (LHR)",
+    "start_time": "2026-10-22T18:30:00",
+    "end_time": "2026-10-23T12:45:00",
+    "location": "SFO Terminal 3, Gate G94",
+    "notes": "Confirmation code: KL92PA. Seat 14A. Passport validity verified. Pre-ordered vegetarian meal.",
+    "attendees": ["nitin.traveler@icloud.com"],
+    "category": "Travel",
+    "sensitivity": "HIGH"
+  },
+  {
+    "id": "cal-003",
+    "title": "Project Titan Architecture Review",
+    "start_time": "2026-10-19T14:00:00",
+    "end_time": "2026-10-19T15:30:00",
+    "location": "Apple Park, Building 4, Conference Room Altair",
+    "notes": "Presenting latency profiling on M4 Neural Engine (ANE) and memory reduction from 4-bit KV cache quantization.",
+    "attendees": ["tim.cook@apple.com", "craig.f@apple.com", "nitin@apple.com"],
+    "category": "Work & Confidential",
+    "sensitivity": "CONFIDENTIAL"
+  },
+  {
+    "id": "cal-004",
+    "title": "Weekend Family Dinner at Marcus's Place",
+    "start_time": "2026-10-25T19:00:00",
+    "end_time": "2026-10-25T21:30:00",
+    "location": "742 Evergreen Terrace, Palo Alto, CA",
+    "notes": "Pick up chocolate babka from Tartine Bakery. Marcus allergic to peanuts.",
+    "attendees": ["marcus.family@gmail.com"],
+    "category": "Personal",
+    "sensitivity": "MEDIUM"
+  }
+]

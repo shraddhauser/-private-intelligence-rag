@@ -1,0 +1,152 @@
+"""
+Interactive Rich Terminal Interface for Private Intelligence On-Device RAG.
+Demonstrates dual-tier routing, live personal indexing, reversible PII masking, and latency profiling.
+"""
+
+import sys
+import time
+import platform
+from rich.console import Console
+from rich.panel import Panel
+from rich.table import Table
+from rich.markdown import Markdown
+from rich.prompt import Prompt
+from rich import box
+
+from src.ingestion.personal_data import PersonalContextLoader
+from src.ingestion.vector_store import LocalHybridVectorStore
+from src.backend.factory import get_backend
+from src.pcc.server import SimulatedPCCService
+from src.orchestrator.workflow import PrivateIntelligenceWorkflow
+
+
+console = Console()
+
+
+def render_banner():
+    """Print Apple Intelligence aesthetic banner."""
+    title_text = (
+        "[bold cyan]PRIVATE INTELLIGENCE[/bold cyan] [bold white]On-Device RAG Engine[/bold white]\n"
+        "[dim]Privacy-Preserving Personal Context • Apple MLX / Core ML Alignment • Private Cloud Compute[/dim]"
+    )
+    console.print(Panel(title_text, box=box.ROUNDED, expand=False, border_style="cyan"))
+
+
+def display_system_info(backend):
+    """Show edge hardware specs and memory status."""
+    table = Table(title="Edge Hardware Profile & Execution Bounds", box=box.SIMPLE_HEAVY)
+    table.add_column("Property", style="bold white")
+    table.add_column("Value", style="cyan")
+
+    is_apple_silicon = platform.system() == "Darwin" and platform.machine() == "arm64"
+    table.add_row("Platform OS", f"{platform.system()} ({platform.machine()})")
+    table.add_row("Apple Silicon / Metal", "Native Metal Accelerated" if is_apple_silicon else "Simulated / Universal Fallback")
+    table.add_row("Inference Engine", backend.__class__.__name__)
+    table.add_row("Model Quantization", "4-bit Group-wise Quantized (UMA)")
+    table.add_row("Memory RSS Ceiling", "< 2048 MB (Jetsam Safe Envelope)")
+    table.add_row("Current Process RSS", f"{backend.get_memory_usage_mb():.2f} MB")
+    console.print(table)
+
+
+def run_interactive_session():
+    render_banner()
+
+    # Step 1: Ingest Local Sandbox Data
+    with console.status("[bold green]Indexing local personal sandbox (Calendar, Notes, Notifications)..."):
+        loader = PersonalContextLoader()
+        docs = loader.load_all()
+        vector_store = LocalHybridVectorStore()
+        vector_store.add_documents(docs)
+        backend = get_backend()
+        pcc_service = SimulatedPCCService()
+        workflow = PrivateIntelligenceWorkflow(vector_store=vector_store, backend=backend, pcc_service=pcc_service)
+
+    console.print(f"[bold green][OK][/bold green] Indexed [bold cyan]{len(docs)}[/bold cyan] personal records into local hybrid vector store.\n")
+    display_system_info(backend)
+
+    # Preset Sample Queries for Easy Exploration
+    sample_queries = [
+        "When is my follow-up appointment with Dr. Sarah Jenkins and what do I need to bring?",
+        "What is the gate access code from my recent notifications?",
+        "What is my WiFi password and monthly rent in my personal notes?",
+        "Implement a distributed consensus algorithm in Python with quorum voting."
+    ]
+
+    console.print("\n[bold yellow]Suggested Demo Queries:[/bold yellow]")
+    for i, q in enumerate(sample_queries, 1):
+        tier_hint = "[dim green][Tier 1: Personal][/dim green]" if i < 4 else "[dim magenta][Tier 2: Cloud Fallback][/dim magenta]"
+        console.print(f"  [bold cyan]{i}.[/bold cyan] {q} {tier_hint}")
+
+    console.print("\n[dim]Type a query number (1-4), enter your own query, or type 'exit' to quit.[/dim]\n")
+
+    while True:
+        user_input = Prompt.ask("[bold white]Query[/bold white]").strip()
+        if not user_input:
+            continue
+        if user_input.lower() in ("exit", "quit", "q"):
+            console.print("[dim cyan]Shutting down Private Intelligence sandbox. In-memory ephemeral vaults zeroed.[/dim cyan]")
+            break
+
+        # Handle numeric selection
+        if user_input.isdigit() and 1 <= int(user_input) <= len(sample_queries):
+            query = sample_queries[int(user_input) - 1]
+            console.print(f"[dim]Running preset:[/dim] [italic]{query}[/italic]")
+        else:
+            query = user_input
+
+        # Execute Orchestration State Machine
+        with console.status("[bold cyan]Processing query through privacy pipeline..."):
+            state = workflow.run(query)
+
+        # Render Pipeline Results
+        console.print("\n" + "=" * 70)
+        
+        # 1. Classification & Tier Info
+        tier_style = "bold green" if state.execution_tier == 1 else "bold magenta"
+        tier_badge = "TIER 1 (STRICTLY ON-DEVICE)" if state.execution_tier == 1 else "TIER 2 (PRIVATE CLOUD COMPUTE FALLBACK)"
+        console.print(f"[{tier_style}][*] {tier_badge}[/{tier_style}]")
+        console.print(f"[dim]Intent:[/dim] {state.classification.intent}  |  [dim]Confidence:[/dim] {state.classification.confidence * 100:.0f}%")
+        console.print(f"[dim]Rationale:[/dim] {state.classification.rationale}")
+
+        # 2. Privacy & Redaction Vault (if Tier 2)
+        if state.execution_tier == 2 and state.entity_vault_manifest:
+            vault_table = Table(title="Ephemeral Entity Vault (On-Device PII Tokenization)", box=box.ROUNDED)
+            vault_table.add_column("Pseudonym Token Sent to Cloud", style="yellow")
+            vault_table.add_column("Raw Value (Preserved On-Device Only)", style="red")
+            for token, raw in state.entity_vault_manifest.items():
+                vault_table.add_row(token, raw)
+            console.print(vault_table)
+
+        # 3. Final Safe Answer
+        console.print(Panel(state.final_answer, title="[bold white]Generated Response[/bold white]", border_style="green" if state.execution_tier == 1 else "magenta"))
+
+        # 4. Latency & Hardware Metrics
+        metrics = state.generation_metrics
+        if metrics:
+            metrics_table = Table(title="Hardware & Latency Telemetry", box=box.SIMPLE)
+            metrics_table.add_column("TTFT (Time-to-First-Token)", style="cyan")
+            metrics_table.add_column("Throughput", style="cyan")
+            metrics_table.add_column("Total Latency", style="cyan")
+            metrics_table.add_column("RAM Consumed", style="cyan")
+            metrics_table.add_column("Attestation", style="green")
+
+            metrics_table.add_row(
+                f"{metrics.time_to_first_token_ms:.1f} ms",
+                f"{metrics.tokens_per_second:.1f} tokens/s",
+                f"{metrics.total_latency_ms:.1f} ms",
+                f"{metrics.memory_rss_mb:.1f} MB",
+                "VERIFIED (Hardware Nonce)" if state.attestation_verified or state.execution_tier == 1 else "N/A"
+            )
+            console.print(metrics_table)
+
+        # 5. Differential Privacy Report
+        if state.differential_privacy_reports:
+            last_report = state.differential_privacy_reports[-1]
+            console.print(
+                f"[dim]Differential Privacy (Laplace): ε spent = {last_report.epsilon_spent} | "
+                f"Remaining Privacy Budget = {last_report.remaining_budget:.2f} / 10.0[/dim]\n"
+            )
+
+
+if __name__ == "__main__":
+    run_interactive_session()

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "notif-101",
+    "timestamp": "2026-10-16T08:15:22",
+    "app": "Messages",
+    "sender": "Elena Vance (+1-415-555-0192)",
+    "preview": "Hey Nitin, the gate access code for the Palo Alto lab is #4092. Don't share it over Slack. See you at the 2 PM sync!",
+    "category": "Communication",
+    "sensitivity": "HIGH"
+  },
+  {
+    "id": "notif-102",
+    "timestamp": "2026-10-16T09:42:10",
+    "app": "Chase Mobile",
+    "sender": "Chase Bank",
+    "preview": "Alert: Direct deposit of $8,450.00 from Apple Inc. credited to Checking (...4821). Available balance: $24,190.50.",
+    "category": "Financial",
+    "sensitivity": "CONFIDENTIAL"
+  },
+  {
+    "id": "notif-103",
+    "timestamp": "2026-10-16T11:05:00",
+    "app": "United Airlines",
+    "sender": "MileagePlus",
+    "preview": "Upgrade confirmed! You have been upgraded to Polaris Business on UA842 SFO -> LHR on Oct 22.",
+    "category": "Travel",
+    "sensitivity": "MEDIUM"
+  },
+  {
+    "id": "notif-104",
+    "timestamp": "2026-10-16T12:01:30",
+    "app": "Slack",
+    "sender": "#mlx-core-team",
+    "preview": "Merged PR #892: Zero-copy KV-cache transfer between Metal command buffer and PyTorch MLX bridge now passing all unit tests.",
+    "category": "Work",
+    "sensitivity": "LOW"
+  }
+]
