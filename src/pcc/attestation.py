@@ -8,9 +8,10 @@ measurement; it demonstrates the checks a client makes, not real hardware trust.
 
 import hashlib
 import hmac
-import time
 import secrets
-from typing import Dict, Any, Optional, Tuple
+import time
+from typing import Dict, Optional, Tuple
+
 from pydantic import BaseModel, Field
 
 

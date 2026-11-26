@@ -3,15 +3,19 @@ Apple MLX Backend for On-Device SLM Inference on Apple Silicon (M1/M2/M3/M4).
 Utilizes unified memory architecture (UMA) and Metal Performance Shaders via mlx-lm.
 """
 
-import time
 import os
-import psutil
+import time
 from typing import Iterator, Optional
-from src.backend.base import BaseModelBackend, GenerationResult, GenerationMetrics
+
+import psutil
+
+from src.backend.base import BaseModelBackend, GenerationMetrics, GenerationResult
 
 try:
     import mlx.core as mx
-    from mlx_lm import load, generate as mlx_gen, stream_generate as mlx_stream
+    from mlx_lm import generate as mlx_gen
+    from mlx_lm import load
+    from mlx_lm import stream_generate as mlx_stream
     MLX_AVAILABLE = True
 except ImportError:
     MLX_AVAILABLE = False
@@ -46,7 +50,7 @@ class MLXModelBackend(BaseModelBackend):
                 "Apple MLX requires Apple Silicon (M-series chip) running macOS with `pip install mlx mlx-lm`. "
                 "Please use the fallback LlamaModelBackend or MockModelBackend."
             )
-        
+
         # Load model & tokenizer into unified memory with 4-bit weights
         self.model, self.tokenizer = load(
             self.model_id,
@@ -62,7 +66,7 @@ class MLXModelBackend(BaseModelBackend):
                 messages.append({"role": "system", "content": system_prompt})
             messages.append({"role": "user", "content": prompt})
             return self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-        
+
         sys = f"<|im_start|>system\n{system_prompt}<|im_end|>\n" if system_prompt else ""
         return f"{sys}<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n"
 

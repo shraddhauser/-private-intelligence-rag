@@ -3,10 +3,10 @@ Differential Privacy Engine for On-Device Retrieval & Analytics.
 Applies calibrated Laplace or Gaussian noise to prevent membership inference attacks.
 """
 
-import math
-from typing import List, Optional
+from typing import List
+
 import numpy as np
-from pydantic import BaseModel, Field
+from pydantic import BaseModel
 
 
 class PrivacyBudgetExceeded(RuntimeError):

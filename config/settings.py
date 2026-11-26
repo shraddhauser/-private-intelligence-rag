@@ -3,6 +3,7 @@ Configuration and settings for the Private Intelligence On-Device RAG engine.
 """
 
 from pathlib import Path
+
 from pydantic import BaseModel, Field
 
 

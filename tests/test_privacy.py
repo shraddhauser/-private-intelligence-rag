@@ -2,9 +2,9 @@
 Tests for Privacy Guard, Reversible Token Masking, and Differential Privacy.
 """
 
+from src.privacy.differential_privacy import DifferentialPrivacyEngine
 from src.privacy.entity_vault import EphemeralEntityVault
 from src.privacy.pii_scrubber import PIIScrubber
-from src.privacy.differential_privacy import DifferentialPrivacyEngine
 
 
 def test_reversible_entity_vault():

@@ -6,16 +6,17 @@ differential privacy noise injection, and reversible PCC cloud delegation.
 
 import time
 from typing import Optional
-from src.orchestrator.state import WorkflowState, WorkflowStepTrace
-from src.router.classifier import QueryTierClassifier
-from src.ingestion.vector_store import LocalHybridVectorStore
+
 from src.backend.base import BaseModelBackend, GenerationMetrics
 from src.backend.factory import get_backend
+from src.ingestion.vector_store import LocalHybridVectorStore
+from src.orchestrator.state import WorkflowState, WorkflowStepTrace
+from src.pcc.attestation import EnclaveAttestationAuthority
+from src.pcc.server import PCCInferenceRequest, SimulatedPCCService
+from src.privacy.differential_privacy import DifferentialPrivacyEngine, PrivacyBudgetExceeded
 from src.privacy.entity_vault import EphemeralEntityVault
 from src.privacy.pii_scrubber import PIIScrubber
-from src.privacy.differential_privacy import DifferentialPrivacyEngine, PrivacyBudgetExceeded
-from src.pcc.attestation import EnclaveAttestationAuthority
-from src.pcc.server import SimulatedPCCService, PCCInferenceRequest
+from src.router.classifier import QueryTierClassifier
 
 
 class PrivateIntelligenceWorkflow:

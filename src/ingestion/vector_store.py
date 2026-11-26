@@ -5,11 +5,13 @@ Runs completely in-memory with zero cloud connectivity.
 
 import math
 import re
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
+
 import numpy as np
 from pydantic import BaseModel
-from src.ingestion.personal_data import ContextDocument
+
 from src.ingestion.embeddings import LocalEmbeddingEngine, get_embedder
+from src.ingestion.personal_data import ContextDocument
 
 
 class SearchResult(BaseModel):

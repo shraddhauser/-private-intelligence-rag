@@ -205,7 +205,8 @@ def main(argv=None) -> Dict:
     args = parser.parse_args(argv)
 
     try:
-        from llama_cpp import Llama, __version__ as llama_cpp_version
+        from llama_cpp import Llama
+        from llama_cpp import __version__ as llama_cpp_version
     except ImportError:
         sys.exit("llama-cpp-python is not installed: pip install llama-cpp-python")
 

@@ -6,21 +6,20 @@ Demonstrates dual-tier routing, live personal indexing, reversible PII masking, 
 import argparse
 import logging
 import platform
-from rich.console import Console
-from rich.panel import Panel
-from rich.table import Table
-from rich.markdown import Markdown
-from rich.prompt import Prompt
-from rich.markup import escape
-from rich import box
 
-from src.ingestion.personal_data import PersonalContextLoader
-from src.ingestion.vector_store import LocalHybridVectorStore
+from rich import box
+from rich.console import Console
+from rich.markup import escape
+from rich.panel import Panel
+from rich.prompt import Prompt
+from rich.table import Table
+
 from src.backend.factory import get_backend
 from src.backend.mock_backend import MockModelBackend
-from src.pcc.cloud_client import get_cloud_service
+from src.ingestion.personal_data import PersonalContextLoader
+from src.ingestion.vector_store import LocalHybridVectorStore
 from src.orchestrator.workflow import PrivateIntelligenceWorkflow
-
+from src.pcc.cloud_client import get_cloud_service
 
 console = Console()
 
@@ -126,7 +125,7 @@ def run_interactive_session(backend_name=None, model_path=None, cloud_name=None)
 
         # Render Pipeline Results
         console.print("\n" + "=" * 70)
-        
+
         # 1. Classification & Tier Info
         tier_style = "bold green" if state.execution_tier == 1 else "bold magenta"
         tier_badge = "TIER 1 (STRICTLY ON-DEVICE)" if state.execution_tier == 1 else "TIER 2 (CLOUD, PII SCRUBBED)"

@@ -4,8 +4,6 @@ End-to-End Orchestration Workflow Tests.
 
 from src.ingestion.personal_data import PersonalContextLoader
 from src.ingestion.vector_store import LocalHybridVectorStore
-from src.backend.factory import get_backend
-from src.pcc.server import SimulatedPCCService
 from src.orchestrator.workflow import PrivateIntelligenceWorkflow
 
 

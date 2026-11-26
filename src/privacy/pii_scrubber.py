@@ -4,8 +4,10 @@ Replaces sensitive personally identifiable information with reversible pseudonym
 """
 
 import re
-from typing import Tuple, List, Dict, Any
+from typing import List
+
 from pydantic import BaseModel
+
 from src.privacy.entity_vault import EphemeralEntityVault
 
 
@@ -35,7 +37,7 @@ class PIIScrubber:
     FINANCIAL_PATTERN = re.compile(r"\$\d{1,3}(?:,\d{3})*(?:\.\d{2})?")
     SSN_PATTERN = re.compile(r"\b\d{3}-\d{2}-\d{4}\b|\bSSN(?:\s+last\s+4)?:?\s*\d{4}\b", re.IGNORECASE)
     CODE_PASSWORD_PATTERN = re.compile(r"(?:code|password|passcode|gate access)[\s:=]+['\"]?([#A-Za-z0-9!@$%^&*_-]{4,20})['\"]?", re.IGNORECASE)
-    
+
     # Common location patterns
     LOCATION_PATTERN = re.compile(
         r"\b\d{1,5}\s+[A-Z][a-zA-Z0-9\s.,]+(?:Street|St|Avenue|Ave|Terrace|Way|Blvd|Road|Rd|Suite|Room|Building|Terminal\s+\d+)\b",

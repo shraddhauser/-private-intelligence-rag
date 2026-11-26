@@ -5,12 +5,14 @@ Simulated Private Cloud Compute (PCC) Service.
 Enforces stateless execution, zero data retention, and strict input PII rejection.
 """
 
-import time
 import re
+import time
 from typing import Optional
-from pydantic import BaseModel
+
 from fastapi import FastAPI, HTTPException
-from src.pcc.attestation import EnclaveAttestationAuthority, AttestationReport
+from pydantic import BaseModel
+
+from src.pcc.attestation import AttestationReport, EnclaveAttestationAuthority
 
 RAW_PII_LEAK_CHECK = [
     re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"),
