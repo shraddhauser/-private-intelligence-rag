@@ -53,6 +53,65 @@ def display_system_info(backend):
     console.print(table)
 
 
+def render_result(state, console=console):
+    """Print one pipeline run: tier, vault (Tier 2), answer, metrics, DP report."""
+    # Render Pipeline Results
+    console.print("\n" + "=" * 70)
+
+    # 1. Classification & Tier Info
+    tier_style = "bold green" if state.execution_tier == 1 else "bold magenta"
+    tier_badge = "TIER 1 (STRICTLY ON-DEVICE)" if state.execution_tier == 1 else "TIER 2 (CLOUD, PII SCRUBBED)"
+    console.print(f"[{tier_style}][*] {tier_badge}[/{tier_style}]")
+    console.print(f"[dim]Intent:[/dim] {state.classification.intent}  |  [dim]Confidence:[/dim] {state.classification.confidence * 100:.0f}%")
+    console.print(f"[dim]Rationale:[/dim] {escape(state.classification.rationale)}")
+
+    # 2. Privacy & Redaction Vault (if Tier 2)
+    if state.execution_tier == 2 and state.entity_vault_manifest:
+        vault_table = Table(title="Ephemeral Entity Vault (On-Device PII Tokenization)", box=box.ROUNDED)
+        vault_table.add_column("Pseudonym Token Sent to Cloud", style="yellow")
+        vault_table.add_column("Raw Value (Preserved On-Device Only)", style="red")
+        for token, raw in state.entity_vault_manifest.items():
+            vault_table.add_row(escape(token), escape(raw))
+        console.print(vault_table)
+
+    # 3. Final Safe Answer
+    console.print(Panel(escape(state.final_answer), title="[bold white]Generated Response[/bold white]", border_style="green" if state.execution_tier == 1 else "magenta"))
+
+    # 4. Latency & Hardware Metrics
+    metrics = state.generation_metrics
+    if metrics and metrics.simulated:
+        console.print(
+            f"[yellow]Simulated generator: timings are not model measurements.[/yellow] "
+            f"[dim]RSS {metrics.memory_rss_mb:.1f} MB · simulated attestation "
+            f"{'verified' if state.attestation_verified else 'n/a'}[/dim]"
+        )
+    elif metrics:
+        metrics_table = Table(title="Hardware & Latency Telemetry", box=box.SIMPLE)
+        metrics_table.add_column("TTFT (Time-to-First-Token)", style="cyan")
+        metrics_table.add_column("Throughput", style="cyan")
+        metrics_table.add_column("Total Latency", style="cyan")
+        metrics_table.add_column("RAM Consumed", style="cyan")
+        metrics_table.add_column("Attestation", style="green")
+
+        local = state.execution_tier == 1
+        metrics_table.add_row(
+            f"{metrics.time_to_first_token_ms:.1f} ms" if local else "n/a (not streamed)",
+            f"{metrics.tokens_per_second:.1f} tokens/s" if local else "n/a",
+            f"{metrics.total_latency_ms:.1f} ms",
+            f"{metrics.memory_rss_mb:.1f} MB",
+            "simulated: verified" if state.attestation_verified else "n/a (local)"
+        )
+        console.print(metrics_table)
+
+    # 5. Differential Privacy Report
+    if state.differential_privacy_reports:
+        last_report = state.differential_privacy_reports[-1]
+        console.print(
+            f"[dim]Differential Privacy (Laplace): ε spent = {last_report.epsilon_spent} | "
+            f"Remaining Privacy Budget = {last_report.remaining_budget:.2f} / 10.0[/dim]\n"
+        )
+
+
 def parse_args(argv=None):
     parser = argparse.ArgumentParser(description="Interactive Private Intelligence RAG demo.")
     parser.add_argument(
@@ -123,62 +182,7 @@ def run_interactive_session(backend_name=None, model_path=None, cloud_name=None)
         with console.status("[bold cyan]Processing query through privacy pipeline..."):
             state = workflow.run(query)
 
-        # Render Pipeline Results
-        console.print("\n" + "=" * 70)
-
-        # 1. Classification & Tier Info
-        tier_style = "bold green" if state.execution_tier == 1 else "bold magenta"
-        tier_badge = "TIER 1 (STRICTLY ON-DEVICE)" if state.execution_tier == 1 else "TIER 2 (CLOUD, PII SCRUBBED)"
-        console.print(f"[{tier_style}][*] {tier_badge}[/{tier_style}]")
-        console.print(f"[dim]Intent:[/dim] {state.classification.intent}  |  [dim]Confidence:[/dim] {state.classification.confidence * 100:.0f}%")
-        console.print(f"[dim]Rationale:[/dim] {escape(state.classification.rationale)}")
-
-        # 2. Privacy & Redaction Vault (if Tier 2)
-        if state.execution_tier == 2 and state.entity_vault_manifest:
-            vault_table = Table(title="Ephemeral Entity Vault (On-Device PII Tokenization)", box=box.ROUNDED)
-            vault_table.add_column("Pseudonym Token Sent to Cloud", style="yellow")
-            vault_table.add_column("Raw Value (Preserved On-Device Only)", style="red")
-            for token, raw in state.entity_vault_manifest.items():
-                vault_table.add_row(escape(token), escape(raw))
-            console.print(vault_table)
-
-        # 3. Final Safe Answer
-        console.print(Panel(escape(state.final_answer), title="[bold white]Generated Response[/bold white]", border_style="green" if state.execution_tier == 1 else "magenta"))
-
-        # 4. Latency & Hardware Metrics
-        metrics = state.generation_metrics
-        if metrics and metrics.simulated:
-            console.print(
-                f"[yellow]Simulated generator: timings are not model measurements.[/yellow] "
-                f"[dim]RSS {metrics.memory_rss_mb:.1f} MB · simulated attestation "
-                f"{'verified' if state.attestation_verified else 'n/a'}[/dim]"
-            )
-        elif metrics:
-            metrics_table = Table(title="Hardware & Latency Telemetry", box=box.SIMPLE)
-            metrics_table.add_column("TTFT (Time-to-First-Token)", style="cyan")
-            metrics_table.add_column("Throughput", style="cyan")
-            metrics_table.add_column("Total Latency", style="cyan")
-            metrics_table.add_column("RAM Consumed", style="cyan")
-            metrics_table.add_column("Attestation", style="green")
-
-            local = state.execution_tier == 1
-            metrics_table.add_row(
-                f"{metrics.time_to_first_token_ms:.1f} ms" if local else "n/a (not streamed)",
-                f"{metrics.tokens_per_second:.1f} tokens/s" if local else "n/a",
-                f"{metrics.total_latency_ms:.1f} ms",
-                f"{metrics.memory_rss_mb:.1f} MB",
-                "simulated: verified" if state.attestation_verified else "n/a (local)"
-            )
-            console.print(metrics_table)
-
-        # 5. Differential Privacy Report
-        if state.differential_privacy_reports:
-            last_report = state.differential_privacy_reports[-1]
-            console.print(
-                f"[dim]Differential Privacy (Laplace): ε spent = {last_report.epsilon_spent} | "
-                f"Remaining Privacy Budget = {last_report.remaining_budget:.2f} / 10.0[/dim]\n"
-            )
-
+        render_result(state)
 
 if __name__ == "__main__":
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
