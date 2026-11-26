@@ -7,10 +7,23 @@ Enforces stateless execution, zero data retention, and strict input PII rejectio
 
 import time
 import re
-from typing import Dict, Any, Optional
-from pydantic import BaseModel, Field
-from fastapi import FastAPI, HTTPException, Request, Response
+from typing import Optional
+from pydantic import BaseModel
+from fastapi import FastAPI, HTTPException
 from src.pcc.attestation import EnclaveAttestationAuthority, AttestationReport
+
+RAW_PII_LEAK_CHECK = [
+    re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"),
+    re.compile(r"(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}"),
+    re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),
+]
+
+
+def assert_no_raw_pii(prompt: str) -> None:
+    """Leak guard shared by every cloud service: refuse payloads with raw email/phone/SSN."""
+    for pattern in RAW_PII_LEAK_CHECK:
+        if pattern.search(prompt):
+            raise ValueError("SECURITY VIOLATION: Raw unmasked PII detected in cloud payload! Request aborted.")
 
 
 class PCCInferenceRequest(BaseModel):
@@ -22,25 +35,26 @@ class PCCInferenceRequest(BaseModel):
 
 
 class PCCInferenceResponse(BaseModel):
-    """Response returned from Private Cloud Compute."""
+    """Response returned by a cloud service (simulated PCC or a real API)."""
     response_text: str
-    attestation: AttestationReport
-    model_name: str = "PCC-Enclave-Reasoning-70B"
+    attestation: Optional[AttestationReport] = None  # None for real cloud APIs: no enclave to attest
+    model_name: str = "simulated-pcc"
     enclave_latency_ms: float
-    retention_verified: bool = True
+    retention_verified: bool = False
+    simulated: bool = True
 
 
 class SimulatedPCCService:
     """
-    In-memory, zero-retention Private Cloud Compute reasoning engine.
-    Designed to process complex queries over pseudonymized tokens without logging or persistence.
+    Simulated cloud service modelled on Apple Private Cloud Compute.
+
+    No model runs here: responses are templated strings that start with
+    [SIMULATED]. It demonstrates the boundary checks (PII leak guard, simulated
+    attestation flow with nonce + signature) and never stores requests.
     """
 
-    RAW_PII_LEAK_CHECK = [
-        re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Z|a-z]{2,}\b"),
-        re.compile(r"(\+?\d{1,3}[-.\s]?)?\(?\d{3}\)?[-.\s]?\d{3}[-.\s]?\d{4}"),
-        re.compile(r"\b\d{3}-\d{2}-\d{4}\b")
-    ]
+    simulated = True
+    RAW_PII_LEAK_CHECK = RAW_PII_LEAK_CHECK
 
     def __init__(self):
         self.image_hash = EnclaveAttestationAuthority.KNOWN_GOLDEN_HASH
@@ -51,68 +65,60 @@ class SimulatedPCCService:
         Throws security exception if raw PII leaked across the network boundary.
         """
         # Guard 1: Verify prompt does not leak raw unmasked PII
-        for pattern in self.RAW_PII_LEAK_CHECK:
-            if pattern.search(request.sanitized_prompt):
-                raise ValueError("SECURITY VIOLATION: Raw unmasked PII detected in cloud payload! Request aborted.")
+        assert_no_raw_pii(request.sanitized_prompt)
 
         start_time = time.perf_counter()
 
-        # Generate cryptographic attestation for this transaction
+        # Simulated attestation for this transaction
         attestation = EnclaveAttestationAuthority.sign_attestation(
             nonce=request.client_nonce,
             image_hash=self.image_hash
         )
 
-        # Simulate cloud-scale reasoning model operating over pseudonymized tokens
+        # Templated stand-in for a cloud model operating over pseudonymized tokens
         reasoning_response = self._synthesize_cloud_response(request.sanitized_prompt)
 
         end_time = time.perf_counter()
         latency_ms = (end_time - start_time) * 1000
 
-        # Ephemeral memory guarantee: No request context is saved
+        # Nothing from the request is stored.
         return PCCInferenceResponse(
             response_text=reasoning_response,
             attestation=attestation,
+            model_name="simulated-pcc",
             enclave_latency_ms=round(latency_ms, 2),
-            retention_verified=True
+            retention_verified=True,
+            simulated=True,
         )
 
     def _synthesize_cloud_response(self, prompt: str) -> str:
-        """Simulate high-capacity LLM answering complex knowledge queries."""
-        # Check if algorithm / coding query
+        """Templated stand-in for a large cloud model (no model is called)."""
         if "algorithm" in prompt.lower() or "implement" in prompt.lower() or "code" in prompt.lower():
             return (
+                "[SIMULATED] Templated cloud answer (no model was called).\n"
                 "```python\n"
-                "# Private Cloud Compute (PCC) Attested Execution\n"
                 "def solve_distributed_consensus(nodes, quorum_threshold):\n"
                 "    active_quorum = [n for n in nodes if n.is_alive()]\n"
                 "    return len(active_quorum) >= quorum_threshold\n"
                 "```\n\n"
-                "The algorithm above provides fault-tolerant consensus. "
-                "Notice that reasoning was carried out within an attested zero-retention cloud enclave."
+                "The cloud side only saw the scrubbed prompt with placeholder tokens."
             )
-        
-        # Check if reasoning over masked personal context
+
         if "<PERSON_" in prompt or "<LOCATION_" in prompt or "<FINANCIAL_" in prompt:
             return (
-                f"Detailed Cloud Synthesis for {prompt[:80]}...:\n"
-                f"Based on the provided parameters, the interaction involving <PERSON_1> "
-                f"scheduled at <LOCATION_1> has been thoroughly reviewed. "
-                f"Recommendations: ensure all preliminary documents are signed prior to arrival, "
-                f"and budget for any contingencies noted in the record. "
-                f"[Generated in PCC Enclave: All identities remained tokenized throughout calculation.]"
+                f"[SIMULATED] Templated cloud answer for: {prompt[:80]}...\n"
+                f"The interaction involving <PERSON_1> at <LOCATION_1> was reviewed. "
+                f"Recommendations: sign preliminary documents before arrival and budget for contingencies. "
+                f"(Identities stayed as placeholder tokens on the cloud side.)"
             )
 
         return (
-            f"Private Cloud Compute Comprehensive Analysis:\n"
-            f"The inquiry regarding '{prompt.strip()[:100]}' requires cross-domain reasoning. "
-            f"Analysis confirms that on-device RAG successfully offloaded computational complexity "
-            f"while guaranteeing differential privacy and stateless computation."
+            f"[SIMULATED] Templated cloud answer (no model was called) for: '{prompt.strip()[:100]}'"
         )
 
 
-# FastAPI Application instance for live network deployment
-app = FastAPI(title="Simulated Apple Private Cloud Compute (PCC) Enclave", version="1.0.0")
+# FastAPI app exposing the simulated service over HTTP (run: uvicorn src.pcc.server:app --port 8765)
+app = FastAPI(title="Simulated PCC service (modelled on Apple Private Cloud Compute)", version="1.0.0")
 _service = SimulatedPCCService()
 
 
