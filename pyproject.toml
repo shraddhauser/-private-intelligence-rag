@@ -5,3 +5,14 @@ markers = [
     "slow: long-running tests (skipped by default)",
     "requires_weights: needs downloaded model weights (skipped by default)",
 ]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
+ignore = ["E501"]
+
+[tool.coverage.run]
+source = ["src", "scripts"]
