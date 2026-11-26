@@ -107,7 +107,7 @@ class PrivateIntelligenceWorkflow:
             f"User Query: {state.raw_query}"
         )
         system_prompt = (
-            "You are Apple Intelligence running on-device. Answer the user's question using the retrieved "
+            "You are a private on-device personal assistant. Answer the user's question using the retrieved "
             "context. Keep responses concise, direct, and private."
         )
 
@@ -178,13 +178,16 @@ class PrivateIntelligenceWorkflow:
         state.raw_response_text = pcc_resp.response_text
         duration_ms = (time.perf_counter() - t0) * 1000
 
+        # The PCC service is simulated (templated text, no model), so its
+        # latency is not a model measurement. Throughput is not reported.
         state.generation_metrics = GenerationMetrics(
             time_to_first_token_ms=round(pcc_resp.enclave_latency_ms, 2),
-            tokens_per_second=65.0,
+            tokens_per_second=0.0,
             total_tokens=len(pcc_resp.response_text.split()),
             total_latency_ms=round(duration_ms, 2),
             memory_rss_mb=round(self.backend.get_memory_usage_mb(), 2),
-            metal_peak_memory_mb=None
+            metal_peak_memory_mb=None,
+            simulated=True,
         )
 
         state.step_traces.append(

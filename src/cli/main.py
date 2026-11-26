@@ -16,6 +16,7 @@ from rich import box
 from src.ingestion.personal_data import PersonalContextLoader
 from src.ingestion.vector_store import LocalHybridVectorStore
 from src.backend.factory import get_backend
+from src.backend.mock_backend import MockModelBackend
 from src.pcc.server import SimulatedPCCService
 from src.orchestrator.workflow import PrivateIntelligenceWorkflow
 
@@ -39,11 +40,15 @@ def display_system_info(backend):
     table.add_column("Value", style="cyan")
 
     is_apple_silicon = platform.system() == "Darwin" and platform.machine() == "arm64"
+    is_mock = isinstance(backend, MockModelBackend)
     table.add_row("Platform OS", f"{platform.system()} ({platform.machine()})")
-    table.add_row("Apple Silicon / Metal", "Native Metal Accelerated" if is_apple_silicon else "Simulated / Universal Fallback")
-    table.add_row("Inference Engine", backend.__class__.__name__)
-    table.add_row("Model Quantization", "4-bit Group-wise Quantized (UMA)")
-    table.add_row("Memory RSS Ceiling", "< 2048 MB (Jetsam Safe Envelope)")
+    table.add_row("Apple Silicon", "yes" if is_apple_silicon else "no")
+    table.add_row(
+        "Inference Engine",
+        f"{backend.__class__.__name__} [bold yellow](SIMULATED: no model loaded)[/bold yellow]" if is_mock
+        else backend.__class__.__name__,
+    )
+    table.add_row("Model", backend.model_id)
     table.add_row("Current Process RSS", f"{backend.get_memory_usage_mb():.2f} MB")
     console.print(table)
 
@@ -122,7 +127,13 @@ def run_interactive_session():
 
         # 4. Latency & Hardware Metrics
         metrics = state.generation_metrics
-        if metrics:
+        if metrics and metrics.simulated:
+            console.print(
+                f"[yellow]Simulated generator: timings are not model measurements.[/yellow] "
+                f"[dim]RSS {metrics.memory_rss_mb:.1f} MB · simulated attestation "
+                f"{'verified' if state.attestation_verified else 'n/a'}[/dim]"
+            )
+        elif metrics:
             metrics_table = Table(title="Hardware & Latency Telemetry", box=box.SIMPLE)
             metrics_table.add_column("TTFT (Time-to-First-Token)", style="cyan")
             metrics_table.add_column("Throughput", style="cyan")
@@ -135,7 +146,7 @@ def run_interactive_session():
                 f"{metrics.tokens_per_second:.1f} tokens/s",
                 f"{metrics.total_latency_ms:.1f} ms",
                 f"{metrics.memory_rss_mb:.1f} MB",
-                "VERIFIED (Hardware Nonce)" if state.attestation_verified or state.execution_tier == 1 else "N/A"
+                "simulated: verified" if state.attestation_verified else "n/a (local)"
             )
             console.print(metrics_table)
 
