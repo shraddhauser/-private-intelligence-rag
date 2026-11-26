@@ -4,9 +4,9 @@
     "title": "Oncology Follow-up with Dr. Sarah Jenkins",
     "start_time": "2026-10-18T10:00:00",
     "end_time": "2026-10-18T11:00:00",
-    "location": "UCSF Medical Center, 505 Parnassus Ave, Room 412",
+    "location": "Bayview Medical Center, 120 Harbor Ave, Room 412",
     "notes": "Bring previous MRI scans and updated insurance card for Aetna policy #883921. Fasting not required.",
-    "attendees": ["sarah.jenkins@ucsf.edu", "nitin.patient@icloud.com"],
+    "attendees": ["sarah.jenkins@example.com", "nitin.patient@example.com"],
     "category": "Health & Medical",
     "sensitivity": "HIGH"
   },
@@ -17,18 +17,18 @@
     "end_time": "2026-10-23T12:45:00",
     "location": "SFO Terminal 3, Gate G94",
     "notes": "Confirmation code: KL92PA. Seat 14A. Passport validity verified. Pre-ordered vegetarian meal.",
-    "attendees": ["nitin.traveler@icloud.com"],
+    "attendees": ["nitin.traveler@example.com"],
     "category": "Travel",
     "sensitivity": "HIGH"
   },
   {
     "id": "cal-003",
-    "title": "Project Titan Architecture Review",
+    "title": "Project Halcyon Architecture Review",
     "start_time": "2026-10-19T14:00:00",
     "end_time": "2026-10-19T15:30:00",
-    "location": "Apple Park, Building 4, Conference Room Altair",
+    "location": "Northwind Campus, Building 4, Conference Room Altair",
     "notes": "Presenting latency profiling on M4 Neural Engine (ANE) and memory reduction from 4-bit KV cache quantization.",
-    "attendees": ["tim.cook@apple.com", "craig.f@apple.com", "nitin@apple.com"],
+    "attendees": ["lena.park@example.com", "omar.reyes@example.com", "nitin@example.com"],
     "category": "Work & Confidential",
     "sensitivity": "CONFIDENTIAL"
   },
@@ -39,7 +39,7 @@
     "end_time": "2026-10-25T21:30:00",
     "location": "742 Evergreen Terrace, Palo Alto, CA",
     "notes": "Pick up chocolate babka from Tartine Bakery. Marcus allergic to peanuts.",
-    "attendees": ["marcus.family@gmail.com"],
+    "attendees": ["marcus.family@example.net"],
     "category": "Personal",
     "sensitivity": "MEDIUM"
   }

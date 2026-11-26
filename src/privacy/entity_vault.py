@@ -11,7 +11,7 @@ class EphemeralEntityVault:
     In-memory isolated vault holding reversible token mappings.
     Example:
       "<PERSON_1>" <---> "Dr. Sarah Jenkins"
-      "<LOCATION_1>" <---> "505 Parnassus Ave, Room 412"
+      "<LOCATION_1>" <---> "120 Harbor Ave, Room 412"
     """
 
     def __init__(self):

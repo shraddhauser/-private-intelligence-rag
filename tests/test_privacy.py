@@ -10,24 +10,24 @@ from src.privacy.differential_privacy import DifferentialPrivacyEngine
 def test_reversible_entity_vault():
     vault = EphemeralEntityVault()
     t1 = vault.get_or_create_token("PERSON", "Dr. Sarah Jenkins")
-    t2 = vault.get_or_create_token("EMAIL", "sarah.jenkins@ucsf.edu")
+    t2 = vault.get_or_create_token("EMAIL", "sarah.jenkins@example.com")
 
     assert t1 == "<PERSON_1>"
     assert t2 == "<EMAIL_1>"
 
     cloud_text = "Analysis completed for <PERSON_1> at <EMAIL_1>."
     restored = vault.restore_entities(cloud_text)
-    assert restored == "Analysis completed for Dr. Sarah Jenkins at sarah.jenkins@ucsf.edu."
+    assert restored == "Analysis completed for Dr. Sarah Jenkins at sarah.jenkins@example.com."
 
 
 def test_pii_scrubber_replaces_all_sensitive_tokens():
     vault = EphemeralEntityVault()
     scrubber = PIIScrubber(vault)
-    sample = "Call Dr. Sarah Jenkins at +1-415-555-0192 or email sarah.jenkins@ucsf.edu regarding rent of $3,800."
+    sample = "Call Dr. Sarah Jenkins at +1-415-555-0192 or email sarah.jenkins@example.com regarding rent of $3,800."
 
     res = scrubber.scrub(sample)
     assert res.is_fully_anonymized
-    assert "sarah.jenkins@ucsf.edu" not in res.sanitized_text
+    assert "sarah.jenkins@example.com" not in res.sanitized_text
     assert "+1-415-555-0192" not in res.sanitized_text
     assert "$3,800" not in res.sanitized_text
     assert "<EMAIL_1>" in res.sanitized_text or "<EMAIL_2>" in res.sanitized_text

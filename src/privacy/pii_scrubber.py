@@ -49,7 +49,7 @@ class PIIScrubber:
     NAME_TITLES = [
         rf"(?:Dr\.|Doctor|Mr\.|Mrs\.|Ms\.|Prof\.)\s+({_NAME_WORD}(?:\s+{_NAME_WORD})?)",
         rf"(?:Landlord|CPA|attendee|sender|patient):\s*({_NAME_WORD}(?:\s+{_NAME_WORD})?)",
-        r"(?:Elena Vance|David Miller|Sarah Jenkins|Marcus|Tim Cook|Craig Federighi|Robert Chang)",
+        r"(?:Elena Vance|David Miller|Sarah Jenkins|Marcus|Lena Park|Omar Reyes|Robert Chang)",
     ]
 
     def __init__(self, vault: EphemeralEntityVault):
