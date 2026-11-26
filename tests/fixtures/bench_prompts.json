@@ -1,0 +1,12 @@
+{
+  "description": "Prompts for scripts/benchmark_real.py. Each run uses the next prompt in order (cycling). The system prompt is shared so the prefix-cache test can reuse it.",
+  "system_prompt": "You are a private on-device personal assistant. Answer the user's question using only the retrieved context. Keep answers short, direct and private. If the context does not contain the answer, say so.",
+  "max_tokens": 128,
+  "prompts": [
+    "Retrieved Personal Context:\n[CALENDAR] Calendar Event: Oncology Follow-up with Dr. Sarah Jenkins\nTime: 2026-10-18T10:00:00 to 2026-10-18T11:00:00\nNotes: Bring previous MRI scans and updated insurance card. Fasting not required.\n\nUser Query: When is my follow-up appointment and what do I need to bring?",
+    "Retrieved Personal Context:\n[NOTIFICATION] Notification from [Messages]: Sender: Elena Vance. Message: the gate access code for the lab is #4092. See you at the 2 PM sync!\n\nUser Query: What is the gate access code and when is the sync?",
+    "Retrieved Personal Context:\n[NOTE] Personal Note: Apartment Lease & Landlord Contacts\nContent: Monthly rent is $3,800 due on the 1st via Zelle.\n\nUser Query: How much is my rent and when is it due?",
+    "Retrieved Personal Context:\n[CALENDAR] Calendar Event: Flight UA842 to London Heathrow (LHR)\nNotes: Confirmation code: KL92PA. Seat 14A. Pre-ordered vegetarian meal.\n\nUser Query: Summarise my flight details in one sentence.",
+    "Retrieved Personal Context:\n[NOTE] Personal Note: Tax Filing 2025 Summary\nContent: Total charitable donations: $4,200 to Electronic Frontier Foundation.\n\nUser Query: How much did I donate and to whom?"
+  ]
+}
