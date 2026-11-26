@@ -1,180 +1,228 @@
-# Private Intelligence: On-Device RAG Engine (Apple MLX / Core ML Alignment)
+<p align="center"><img src="docs/images/banner.svg" alt="Private Intelligence RAG" width="100%"></p>
 
-> **A privacy-preserving, edge-native personal context engine modeled after the Apple Intelligence & Private Cloud Compute (PCC) architectural paradigm.**
+<p align="center">
+  <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB">
+  <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-A78BFA">
+</p>
 
----
+**A privacy-first personal-assistant pipeline: local retrieval + local SLM, with reversible PII scrubbing before any cloud call.**
 
-## 📌 Executive Summary
+Private Intelligence answers questions over a user's calendar, notes and notifications. Personal questions are answered on the device by a small quantized model; harder questions go to a cloud model only after names, emails, phone numbers, IDs and other personal details have been swapped for placeholder tokens, which are swapped back on the device afterwards. It is a solo **prototype** that runs on synthetic data. The cloud side (modelled on Apple Private Cloud Compute) is **simulated** by default; an optional real OpenAI-compatible API can be plugged in. Headline result: on a 53-case PII test set the scrubber removed 43 of 57 PII values, including all 27 in the standard cases but only 4 of 17 in the adversarial ones (source: `results/leakage_eval.json`, produced by `python -m scripts.leakage_eval`).
 
-Modern AI assistants face a fundamental tension: users demand deeply personalized contextual intelligence (reasoning across calendar appointments, messages, medical notes, and credentials), but cloud-based models introduce severe privacy, regulatory, and surveillance risks.
+## Demo
 
-**Private Intelligence** demonstrates a production-grade architecture that resolves this tension through **Edge-First Retrieval Augmented Generation (RAG)**, **Dual-Tier Query Routing**, and **Reversible PII Masking**:
-1. **Tier 1 (Strictly On-Device)**: Personal queries are embedded and retrieved in a local in-memory hybrid vector store and answered by a quantized 4-bit Small Language Model (SLM) running natively on **Apple MLX / Metal** (or universal edge fallback) with **zero network transmission**.
-2. **Tier 2 (Simulated Private Cloud Compute)**: Complex world-knowledge and algorithmic queries that exceed local 3B parameter capacity are routed to an attested cloud enclave. Before transmission, an on-device **Reversible PII Scrubber** replaces real-world entities with ephemeral tokens (`<PERSON_1>`, `<LOCATION_1>`). Cloud reasoning is executed statelessly with zero data retention, and identities are restored strictly within on-device memory.
+<!-- TODO(record): docs/images/demo.gif (10-20 s, <= 8 MB): `python -m src.cli.main`, one Tier 1 query (preset 2), one Tier 2 query (preset 4) showing the scrub/restore table, then the benchmark_real table. -->
 
----
+Terminal captures of the real CLI output (mock backend, regenerate with `python -m scripts.render_cli_screens`):
 
-## 🏛️ System Architecture
+| Tier 1: answered on the device | Tier 2: scrubbed, sent to the (simulated) cloud, restored |
+|---|---|
+| ![Tier 1 query](docs/images/screenshot-tier1.svg) | ![Tier 2 query](docs/images/screenshot-tier2.svg) |
+
+## The problem
+
+A useful assistant needs your personal context: who your doctor is, when your flight leaves, what your landlord's number is. Sending that context to a cloud model leaks it to logs, vendors and anyone who compromises them. Small on-device models keep data local but are weaker at long reasoning or coding. This project explores the middle path: keep personal retrieval and simple answers local, and when the cloud is needed, send only a pseudonymised prompt that the device can reverse.
+
+## What I built
+
+This is a solo project. I designed and wrote the whole pipeline: the tier router, the BM25 + dense hybrid store, the reversible PII scrubber and entity vault, the differential-privacy accounting, the simulated PCC service and attestation flow, the pluggable model backends (llama.cpp, MLX, mock), the CLI, the evaluation scripts and the test suite.
+
+## Architecture
 
 ```mermaid
-flowchart TD
-    UserQuery(["User Query / Input"]) --> InputGate["Query Analyzer & Classifier"]
-    
-    subgraph OnDevice["On-Device Private Context Engine (macOS MLX / Edge Sandbox)"]
-        InputGate -->|"Classify Intent & Sensitivity"| IntentRouter{"Tier Classifier"}
-        
-        subgraph LocalDataSources["Local Personal Data Sources"]
-            Cal["Calendar Events (iCal/ICS)"]
-            Notif["Notification Stream"]
-            Notes["Offline Notes & Credentials"]
-        end
-        
-        LocalDataSources -->|"Continuous Ingestion"| LocalEmbed["Local Embedding Engine\n(Dense Unit Vectors)"]
-        LocalEmbed --> LocalVectorStore[("Local Hybrid Vector Store\n(Cosine Sim + BM25 Lexical)")]
-        
-        IntentRouter -->|"Tier 1: Personal Context"| LocalRetrieval["Local Hybrid Retriever"]
-        LocalVectorStore <--> LocalRetrieval
-        LocalRetrieval --> ContextAssembler["On-Device Context Assembler"]
-        
-        ContextAssembler --> LocalSLM["Quantized 4-bit SLM\n(Apple MLX Metal / llama.cpp)\nLlama-3.2-3B / Phi-3.5"]
-        LocalSLM --> LocalResponseGen["Local Response Synthesizer"]
-    end
-    
-    subgraph PrivacyFilter["Privacy & De-Identification Layer"]
-        IntentRouter -->|"Tier 2: Heavy Reasoning"| PIIScrubber["Reversible PII Masking Engine\n(NER + Regex Tokenizer)"]
-        PIIScrubber -->|"Redacted Tokens"| Vault[("Ephemeral In-Memory Token Vault")]
-        PIIScrubber --> DiffPrivacy["Differential Privacy Engine\n(ε-Laplace Noise on Scores)"]
-    end
-    
-    subgraph SimulatedPCC["Simulated Private Cloud Compute (PCC)"]
-        DiffPrivacy -->|"Attested Non-Retention Request"| PCCEnclave["Attested Cloud Enclave\n(Stateless Cloud Node: 70B)"]
-        PCCEnclave -->|"Zero Data Retention"| RawCloudResponse["Raw Response (Masked Tokens)"]
-    end
-    
-    RawCloudResponse -->|"Restore In Local Memory"| DeAnonymizer["De-anonymizer / Entity Restorer"]
-    Vault <--> DeAnonymizer
-    DeAnonymizer --> FinalSynthesizer["Final Safe Answer Presentation"]
-    LocalResponseGen --> FinalSynthesizer
-    FinalSynthesizer --> UserOutput(["Verified Safe Response"])
+flowchart LR
+    Q([Query]) --> R{Tier router<br/>rule-based}
+    R -->|Tier 1: personal| RET[Hybrid retrieval<br/>BM25 + dense]
+    RET --> SLM[Local SLM<br/>llama.cpp / MLX / mock]
+    SLM --> A([Answer])
+    R -->|Tier 2: heavy reasoning| RET2[Hybrid retrieval]
+    RET2 --> S[PII scrubber<br/>+ entity vault]
+    S -->|tokens only| C[Cloud service<br/>simulated PCC or real API]
+    C --> RS[Restore tokens<br/>on device]
+    RS --> A
 ```
 
----
+1. `router/classifier.py` sends a query to Tier 1 (local) or Tier 2 (cloud) using keyword rules ([routing table](docs/ARCHITECTURE.md#tier-routing-rules)).
+2. Both tiers retrieve the top local records with `LocalHybridVectorStore` (BM25 blended with a dense score); Laplace noise is applied to the scores for epsilon-budget accounting.
+3. Tier 1 builds a prompt from those records and runs the local backend. Nothing leaves the process.
+4. Tier 2 replaces PII in the query and context with tokens like `<PERSON_1>`, keeps the mapping in an in-memory vault, and sends only the tokenised prompt. The cloud service refuses any payload that still contains a raw email, phone or SSN.
+5. The simulated service returns a signed report that the client checks (nonce, image hash, HMAC signature), then the device restores the tokens in the answer.
 
-## 🚀 Key Features
+Full diagram and step-by-step trace: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-* **Dual-Tier Query Routing**: Dynamic intent classification discerning high-sensitivity personal context vs. heavy multi-step world knowledge.
-* **Apple MLX Native Backend**: Direct integration with Apple Silicon's Unified Memory Architecture (UMA) via `mlx-lm`, supporting 4-bit group-wise quantized SLMs (`Llama-3.2-3B-Instruct` / `Phi-3.5-mini`) with Metal Performance Shaders.
-* **Universal Cross-Platform Fallback**: Auto-switching to `llama.cpp` and optimized local emulation on non-macOS hardware.
-* **Hybrid Local Vector Store**: Blends dense cosine similarity and lexical BM25 retrieval for exact keyword matching (passwords, codes, names) without external cloud DB dependencies.
-* **Reversible PII Anonymization**: In-memory ephemeral entity vault replaces names, emails, phone numbers, addresses, and financials before any prompt leaves the device.
-* **Differential Privacy ($\epsilon, \delta$)**: Applies calibrated Laplace noise to retrieval similarity scores and aggregate context telemetry to defend against reconstruction and membership inference attacks.
-* **Simulated Private Cloud Compute (PCC)**:
-  * Cryptographic hardware attestation (anti-replay nonce challenge + signed enclave measurement).
-  * Enforced statelessness (ephemeral memory lifecycles with zero disk persistence).
-  * Cloud boundary leak guards (rejects payloads containing unmasked raw PII).
+## Tech stack
 
----
+| Layer | Technology | Why chosen |
+|---|---|---|
+| Local model | llama-cpp-python (GGUF, Q4_K_M) | Runs a 4-bit 3B model on an ordinary CPU on Windows, Linux and macOS |
+| Local model (Mac) | MLX / mlx-lm | Native Apple Silicon path using unified memory |
+| Lexical retrieval | BM25 (own implementation) | Exact matches for names, codes and IDs; easy to explain and test |
+| Dense retrieval | Hashed random projection (default) or all-MiniLM-L6-v2 (optional) | Default has no weights and no network, so tests stay offline; MiniLM adds real semantic matching |
+| PII handling | Regex scrubber + in-memory token vault | Deterministic, reversible and fast; limitations are measured |
+| Privacy accounting | Laplace mechanism with an epsilon budget | Demonstrates calibrated noise and budget refusal |
+| Cloud boundary | FastAPI simulated PCC; optional OpenAI-compatible client (httpx) | Lets Tier 2 run end to end without keys; a real API can be swapped in behind the same interface |
+| Data models | Pydantic v2 | Typed state passed between pipeline steps |
+| CLI | Rich | Readable tables for traces, vault contents and metrics |
+| Tests | pytest, hypothesis, pytest-cov | Unit, property, adversarial and integration tests, all offline |
 
-## 🍏 Apple Engineering Interview Talking Points
+## Key features
 
-### 1. Memory Pressure & Jetsam Constraints on Edge Hardware
-* On iOS and macOS app sandboxes, apps that allocate excessive RAM face abrupt termination by the OS kernel's **Jetsam** memory monitor (typically capped at ~2.0–2.5 GB for background extensions).
-* By quantizing the 3B parameter model to **4-bit group-wise format (`Q4_K_M` or MLX 4-bit)**, model weights occupy under **1.8 GB** of RAM.
-* Active **KV-cache pruning** and context-length caps (2048 tokens) prevent quadratic attention memory blowup during multi-turn chats.
+What is real and what is simulated:
 
-### 2. Unified Memory Architecture (UMA) & Zero-Copy Inference
-* Traditional architectures waste CPU cycles and bus bandwidth copying memory buffers between host RAM and discrete GPU VRAM.
-* On Apple Silicon M-series chips, Apple MLX allocates tensors in **Unified Memory**. The CPU, GPU, and Apple Neural Engine (ANE) share the exact same physical memory pointers, delivering **zero-copy tensor sharing** and maximizing memory bandwidth (e.g. 150+ GB/s on base M-series up to 800+ GB/s on M-Max chips).
+| Component | Status |
+|---|---|
+| Tier routing | Real, **rule-based** (regex keyword signals, not a learned classifier) |
+| BM25 retrieval | Real |
+| Dense retrieval | Default is **hashed random projection** (lexical/sub-word overlap, not meaning). Real MiniLM embedder is optional (`EMBEDDER=minilm`) |
+| Local SLM | Real when a GGUF model (llama.cpp) or MLX is available. Otherwise the **mock backend**: templated text starting with `[SIMULATED]`, no latency reported |
+| PII scrubbing and restoration | Real (regex), including Indian phone, Aadhaar-style and PAN formats |
+| Differential privacy | Real Laplace mechanism and budget, applied to retrieval scores. The noisy scores are recorded in the trace, not used for ranking |
+| Private Cloud Compute | **Simulated**: templated responses, no model, no network |
+| Attestation | **Simulated attestation flow (nonce + signature) modelled on Apple Private Cloud Compute**, using a shared demo HMAC key. It proves nothing about real hardware |
+| Real cloud call | Optional (`--cloud openai`, any OpenAI-compatible API such as OpenAI or Gemini). No attestation is possible there |
 
-### 3. Time-To-First-Token (TTFT) vs. Throughput
-* Personal assistant interactions feel sluggish if TTFT exceeds 150ms.
-* We optimize TTFT through **prefix prompt caching**: pre-computing and pinning the KV-states for fixed personal assistant system instructions cuts prefill latency by over 50%.
-* Streaming token evaluation via generator iterators enables instantaneous UI rendering.
+- `--backend mock|llama|mlx`, `--model PATH` and `--cloud simulated|openai` flags; the active backend is printed at startup.
+- Measurement scripts that write JSON to `results/`, and a generator that builds the Results section below from those files.
+- **(planned)** Learned NER for names without a title, and handling of obfuscated emails (see limitations).
 
-### 4. Mathematical Privacy Guarantees vs. Cloud Convenience
-* Standard LLM cloud proxies risk training on user data or leaking PII through server logs and prompt injection.
-* Our architecture combines:
-  * **Zero network calls** for all Tier 1 personal inquiries.
-  * **Reversible Pseudonymization**: The cloud LLM only sees structural abstractions (e.g. `<PERSON_1> was admitted to <LOCATION_1>`), reasoning over logical relations without knowing identities.
-  * **Differential Privacy ($\epsilon$-Laplace)**: Adding noise scaled to $\Delta f / \epsilon$ bounds information leakage from aggregate retrieval ranking scores.
-  * **Cryptographic Attestation**: Device verifies cloud software identity and non-retention policies prior to ciphertext transmission.
+## Results
 
----
+Only numbers produced by scripts in this repo appear here. Limitations are listed right after the tables.
 
-## 🛠️ Quickstart Guide
+<!-- RESULTS:START (generated by scripts/update_readme_results.py; do not edit by hand) -->
 
-### 1. Installation
+### On-device generation (llama.cpp, real model)
+
+`TODO(measure)`: no benchmark has been committed yet. Run on a real machine with a GGUF model:
 
 ```bash
-cd scratch/private-intelligence-rag
-pip install -r requirements.txt
+python -m scripts.benchmark_real --model models/Llama-3.2-3B-Instruct-Q4_K_M.gguf --runs 20 --prefix-cache-test
+python -m scripts.update_readme_results
 ```
 
-*(On Apple Silicon macOS, also install `pip install mlx mlx-lm` for native Metal GPU acceleration).*
+### Retrieval
 
-### 2. Interactive Terminal UI
+32 hand-written queries over the 11-document synthetic corpus (`tests/fixtures/retrieval_gold.json`), k = 3.
 
-Experience the dual-tier routing, live indexing, and reversible tokenization:
+| Embedder | Mode | Recall@3 | MRR | Recall@3 keyword / paraphrase |
+|---|---|---|---|---|
+| hashed | bm25 only | 0.906 | 0.866 | 1.000 / 0.727 |
+| hashed | dense only | 0.891 | 0.829 | 0.976 / 0.727 |
+| hashed | hybrid | 0.906 | 0.863 | 1.000 / 0.727 |
+
+Source: `results/retrieval_eval.json` (commit `8d3faeb`), produced by `python -m scripts.eval_retrieval`.
+`minilm` not in this file: sentence-transformers not installed (pip install -r requirements-optional.txt). `TODO(measure)`: `pip install -r requirements-optional.txt && python -m scripts.eval_retrieval`.
+
+### PII scrubbing
+
+53 test cases (`tests/fixtures/pii_cases.json`), including adversarial ones.
+
+| Category | Cases | PII values | Caught | Missed | Recall | False positives |
+|---|---|---|---|---|---|---|
+| adversarial | 16 | 17 | 4 | 13 | 0.235 | 1 |
+| indian | 10 | 13 | 12 | 1 | 0.923 | 0 |
+| negative | 7 | 0 | 0 | 0 | n/a | 1 |
+| standard | 20 | 27 | 27 | 0 | 1.000 | 0 |
+| **overall** | 53 | 57 | 43 | 14 | 0.754 | 2 |
+
+Source: `results/leakage_eval.json` (commit `8d3faeb`), produced by `python -m scripts.leakage_eval`. Each missed case is listed in that file and in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+
+<!-- RESULTS:END -->
+
+**Limitations of these numbers**
+
+- The retrieval corpus has only 11 synthetic documents, so Recall@3 is easy to score well on; treat it as a regression check, not a benchmark. The gold set was written by the author with AI assistance.
+- The PII set has 53 hand-written cases. Missed cases (obfuscated emails, names without a title, numbers split across lines, a gate code after "gate access code", a rupee amount, a card number) are listed in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+- No memory or latency figure for a real model is quoted until `scripts/benchmark_real.py` has been run and its JSON committed. Older versions of this README quoted "35 ms TTFT", "~55 tok/s" and "1.8 GB"; those came from `time.sleep()` calls in a fallback and an estimate, not from measurements ([docs/BASELINE.md](docs/BASELINE.md)).
+- Prefix caching: earlier text claimed it "cuts prefill latency by over 50%". That was never measured. `benchmark_real.py --prefix-cache-test` measures TTFT with and without KV prefix reuse; the column above shows the result once it has been run.
+
+## Quick start
+
+Linux / macOS:
 
 ```bash
+git clone https://github.com/shraddhauser/-private-intelligence-rag.git
+cd -private-intelligence-rag
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt -r requirements-dev.txt
 python -m src.cli.main
 ```
 
-### 3. Run Benchmark Suite
+Windows (PowerShell):
 
-Run the automated profiling suite (latency TTFT, memory RSS, PII zero-leakage, and differential privacy):
+```powershell
+git clone https://github.com/shraddhauser/-private-intelligence-rag.git
+cd -private-intelligence-rag
+py -3.11 -m venv .venv; .venv\Scripts\Activate.ps1
+pip install -r requirements.txt -r requirements-dev.txt
+python -m src.cli.main
+```
+
+With no model this runs the mock backend and says so. To use a real model, install `llama-cpp-python`, download `Llama-3.2-3B-Instruct-Q4_K_M.gguf` (about 2 GB, from Hugging Face) into `models/`, then:
 
 ```bash
-python -m src.cli.benchmark
+pip install llama-cpp-python
+python -m src.cli.main --backend llama --model models/Llama-3.2-3B-Instruct-Q4_K_M.gguf
+python -m scripts.benchmark_real --model models/Llama-3.2-3B-Instruct-Q4_K_M.gguf --runs 20 --prefix-cache-test
+python -m scripts.update_readme_results
 ```
 
-### 4. Run Test Suite
+Other commands:
 
 ```bash
-python -m pytest tests/ -v
+python -m src.cli.benchmark            # pipeline smoke run (prints SIMULATED banner on the mock backend)
+python -m scripts.eval_retrieval       # writes results/retrieval_eval.json
+python -m scripts.leakage_eval         # writes results/leakage_eval.json
+uvicorn src.pcc.server:app --port 8765 # simulated PCC over HTTP
 ```
 
----
+Optional: `pip install -r requirements-optional.txt` for the MiniLM embedder, and copy `.env.example` to `.env` to configure a real cloud API (never commit `.env`). The `Makefile` wraps these as `make install | test | lint | run | eval`.
 
-## 📁 Repository Structure
+## Running tests
+
+```bash
+pytest
+```
+
+Expected output: `93 passed, 10 xfailed` in about 2 seconds, with no network, GPU, model weights or API keys. The 10 xfails are adversarial PII cases the scrubber is known to miss; they use `xfail(strict=True)` so the list stays accurate. The suite covers the scrubber and vault (including a hypothesis property test that `restore(scrub(x)) == x`), the PCC leak guard, attestation, DP noise and budget, BM25, routing edge cases, backend selection, the Tier 2 trace and payload, and the measurement scripts. Coverage and a per-file description are in [docs/TESTING.md](docs/TESTING.md).
+
+## Project structure
 
 ```
-private-intelligence-rag/
-├── README.md
-├── requirements.txt
-├── config/
-│   └── settings.py              # Epsilon budgets, RAM thresholds, model IDs
-├── data/
-│   └── synthetic_personal_data/  # Mock calendar, notes, notifications
+├── config/settings.py          # privacy budget, model ids, EMBEDDER flag
+├── data/synthetic_personal_data/  # fictional calendar, notes, notifications
 ├── src/
-│   ├── backend/                 # Hardware abstraction layer
-│   │   ├── base.py              # Abstract SLM interface & telemetry metrics
-│   │   ├── mlx_backend.py       # Apple MLX native Metal/ANE implementation
-│   │   ├── llama_backend.py     # Universal cross-platform SLM runner
-│   │   └── factory.py           # Auto-detection & runtime loader
-│   ├── ingestion/               # Context collectors & vector store
-│   │   ├── personal_data.py     # Calendar/Note/Notification loaders
-│   │   ├── embeddings.py        # 384-dim on-device dense vector engine
-│   │   └── vector_store.py      # Hybrid (Dense Cosine + Lexical BM25)
-│   ├── privacy/                 # Privacy core
-│   │   ├── entity_vault.py      # Ephemeral in-memory reversible token vault
-│   │   ├── pii_scrubber.py      # Regex & NER de-identification engine
-│   │   └── differential_privacy.py # Laplace noise mechanism & epsilon budget
-│   ├── router/                  # Sensitivity & Complexity classifier
-│   │   └── classifier.py        # Tier 1 (On-Device) vs Tier 2 (PCC Fallback)
-│   ├── pcc/                     # Simulated Private Cloud Compute
-│   │   ├── server.py            # Stateless enclave service with PII rejection
-│   │   └── attestation.py       # Cryptographic signature & nonce verification
-│   ├── orchestrator/            # State machine
-│   │   ├── state.py             # Execution state model & trace logs
-│   │   └── workflow.py          # Dual-tier orchestration workflow
-│   └── cli/                     # Developer experience
-│       ├── main.py              # Interactive Rich terminal application
-│       └── benchmark.py         # Hardware profiling & benchmark suite
-└── tests/                       # Unit & integration tests
-    ├── test_backend.py
-    ├── test_privacy.py
-    ├── test_vector_store.py
-    ├── test_routing.py
-    └── test_workflow.py
+│   ├── backend/                # llama.cpp, MLX and mock backends + factory
+│   ├── ingestion/              # loaders, hashed + MiniLM embedders, hybrid store
+│   ├── privacy/                # PII scrubber, entity vault, differential privacy
+│   ├── router/                 # rule-based tier classifier
+│   ├── pcc/                    # simulated PCC + attestation, optional real cloud client
+│   ├── orchestrator/           # workflow state machine and traces
+│   └── cli/                    # interactive CLI and pipeline benchmark
+├── scripts/                    # benchmark_real, eval_retrieval, leakage_eval, update_readme_results
+├── results/                    # JSON produced by the scripts (quoted in this README)
+├── tests/                      # unit/, integration/, adversarial/, fixtures/
+└── docs/                       # ARCHITECTURE, DECISIONS, THREAT_MODEL, TESTING, ...
 ```
+
+## Engineering decisions and trade-offs
+
+- **Hybrid BM25 + dense retrieval**: BM25 for exact names, codes and IDs; the dense side for paraphrases. With the default hashed embedder paraphrase recall is limited; the optional MiniLM embedder addresses that.
+- **Reversible tokens instead of deletion**: the cloud answer can still refer to `<PERSON_1>`, and the device turns it back into the real name, so the answer stays useful.
+- **4-bit Q4_K_M quantization**: trades a little quality for a model that fits in laptop memory and runs on a CPU.
+- **Pluggable backend interface**: llama.cpp, MLX and a clearly labelled mock implement one interface, so the pipeline and tests run anywhere.
+
+Details and the options considered: [docs/DECISIONS.md](docs/DECISIONS.md).
+
+## Limitations and future work
+
+- The scrubber is regex-based: it misses names without a title or lexicon entry, lower-case names, obfuscated emails (`ana [at] example.com`), numbers split across lines or spelled out, and card numbers; it also flags some ordinary words after "code" as secrets. A learned NER model is the obvious next step ([threat model](docs/THREAT_MODEL.md)).
+- The router is a handful of regex rules; words like "my" send most personal questions to Tier 1 even when they need heavy reasoning.
+- The PCC and its attestation are simulations. Real attestation needs hardware-backed keys and a transparency log.
+- DP noise is applied to retrieval scores but the noisy scores are not used downstream, and the budget is per process.
+- The real-model benchmark and the MiniLM retrieval numbers still need to be run on a real machine (`TODO(measure)` above).
+- MLX backend code is not exercised in CI (needs Apple Silicon).
+
+## Credits, licence, contact
+
+Built by [@shraddhauser](https://github.com/shraddhauser). Model: Meta Llama 3.2 3B Instruct (GGUF quantization by the community; not included in this repo). Embedder: sentence-transformers/all-MiniLM-L6-v2. Licensed under the [MIT License](LICENSE). Changes are listed in [CHANGELOG.md](CHANGELOG.md).
