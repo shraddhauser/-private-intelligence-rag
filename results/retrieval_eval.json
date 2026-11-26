@@ -1,0 +1,1143 @@
+{
+  "metadata": {
+    "command": "python -m scripts.eval_retrieval ",
+    "git_commit": "8d3faeb",
+    "generated_at_utc": "2026-11-26T12:51:59+00:00",
+    "python": "3.13.18",
+    "platform": "Linux 6.18.44-fc-v880 (x86_64)"
+  },
+  "dataset": {
+    "corpus": "data/synthetic_personal_data/",
+    "n_documents": 11,
+    "gold_file": "tests/fixtures/retrieval_gold.json",
+    "n_queries": 32
+  },
+  "k": 3,
+  "hybrid_alpha": 0.65,
+  "skipped_embedders": {
+    "minilm": "sentence-transformers not installed (pip install -r requirements-optional.txt)"
+  },
+  "results": {
+    "hashed": {
+      "bm25_only": {
+        "overall": {
+          "n": 32,
+          "recall_at_3": 0.9062,
+          "mrr": 0.8659
+        },
+        "by_type": {
+          "keyword": {
+            "n": 21,
+            "recall_at_3": 1.0,
+            "mrr": 1.0
+          },
+          "paraphrase": {
+            "n": 11,
+            "recall_at_3": 0.7273,
+            "mrr": 0.6098
+          }
+        },
+        "per_query": [
+          {
+            "id": "q01",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-001",
+              "note-201",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q02",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-001",
+              "notif-101",
+              "note-201"
+            ]
+          },
+          {
+            "id": "q03",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-001",
+              "cal-002",
+              "cal-003"
+            ]
+          },
+          {
+            "id": "q04",
+            "type": "paraphrase",
+            "recall_at_3": 0.0,
+            "rr": 0.125,
+            "top3": [
+              "note-202",
+              "cal-002",
+              "cal-004"
+            ]
+          },
+          {
+            "id": "q05",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-002",
+              "notif-103",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q06",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-002",
+              "notif-103",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q07",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-002",
+              "cal-001",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q08",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-103",
+              "cal-001",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q09",
+            "type": "paraphrase",
+            "recall_at_3": 0.0,
+            "rr": 0.16666666666666666,
+            "top3": [
+              "notif-101",
+              "note-201",
+              "note-202"
+            ]
+          },
+          {
+            "id": "q10",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-003",
+              "note-202",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q11",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-003",
+              "notif-101",
+              "note-201"
+            ]
+          },
+          {
+            "id": "q12",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 0.5,
+            "top3": [
+              "notif-101",
+              "cal-003",
+              "note-201"
+            ]
+          },
+          {
+            "id": "q13",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-004",
+              "note-203",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q14",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-004",
+              "note-201",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q15",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-004",
+              "notif-101",
+              "note-201"
+            ]
+          },
+          {
+            "id": "q16",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-101",
+              "cal-002",
+              "cal-004"
+            ]
+          },
+          {
+            "id": "q17",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-101",
+              "notif-103",
+              "notif-104"
+            ]
+          },
+          {
+            "id": "q18",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-101",
+              "note-201",
+              "cal-003"
+            ]
+          },
+          {
+            "id": "q19",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-102",
+              "cal-001",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q20",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-102",
+              "note-201",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q21",
+            "type": "paraphrase",
+            "recall_at_3": 0.0,
+            "rr": 0.25,
+            "top3": [
+              "cal-002",
+              "cal-004",
+              "notif-103"
+            ]
+          },
+          {
+            "id": "q22",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-104",
+              "note-202",
+              "cal-001"
+            ]
+          },
+          {
+            "id": "q23",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 0.3333333333333333,
+            "top3": [
+              "note-202",
+              "notif-101",
+              "notif-104"
+            ]
+          },
+          {
+            "id": "q24",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-201",
+              "notif-101",
+              "cal-001"
+            ]
+          },
+          {
+            "id": "q25",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-201",
+              "notif-101",
+              "notif-104"
+            ]
+          },
+          {
+            "id": "q26",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-201",
+              "cal-001",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q27",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-201",
+              "notif-101",
+              "cal-001"
+            ]
+          },
+          {
+            "id": "q28",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-202",
+              "cal-003",
+              "notif-103"
+            ]
+          },
+          {
+            "id": "q29",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 0.3333333333333333,
+            "top3": [
+              "notif-101",
+              "note-201",
+              "note-202"
+            ]
+          },
+          {
+            "id": "q30",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-203",
+              "cal-001",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q31",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-203",
+              "note-201",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q32",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-203",
+              "note-201",
+              "note-202"
+            ]
+          }
+        ]
+      },
+      "dense_only": {
+        "overall": {
+          "n": 32,
+          "recall_at_3": 0.8906,
+          "mrr": 0.8285
+        },
+        "by_type": {
+          "keyword": {
+            "n": 21,
+            "recall_at_3": 0.9762,
+            "mrr": 0.9444
+          },
+          "paraphrase": {
+            "n": 11,
+            "recall_at_3": 0.7273,
+            "mrr": 0.6071
+          }
+        },
+        "per_query": [
+          {
+            "id": "q01",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-001",
+              "cal-002",
+              "note-203"
+            ]
+          },
+          {
+            "id": "q02",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-001",
+              "notif-101",
+              "notif-104"
+            ]
+          },
+          {
+            "id": "q03",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-001",
+              "cal-003",
+              "notif-102"
+            ]
+          },
+          {
+            "id": "q04",
+            "type": "paraphrase",
+            "recall_at_3": 0.0,
+            "rr": 0.14285714285714285,
+            "top3": [
+              "cal-002",
+              "cal-003",
+              "notif-104"
+            ]
+          },
+          {
+            "id": "q05",
+            "type": "keyword",
+            "recall_at_3": 0.5,
+            "rr": 1.0,
+            "top3": [
+              "cal-002",
+              "note-201",
+              "cal-004"
+            ]
+          },
+          {
+            "id": "q06",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-002",
+              "notif-101",
+              "cal-003"
+            ]
+          },
+          {
+            "id": "q07",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-002",
+              "note-203",
+              "note-201"
+            ]
+          },
+          {
+            "id": "q08",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-103",
+              "notif-104",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q09",
+            "type": "paraphrase",
+            "recall_at_3": 0.0,
+            "rr": 0.09090909090909091,
+            "top3": [
+              "notif-101",
+              "note-201",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q10",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-003",
+              "note-201",
+              "notif-102"
+            ]
+          },
+          {
+            "id": "q11",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-003",
+              "notif-101",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q12",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 0.5,
+            "top3": [
+              "notif-101",
+              "cal-003",
+              "cal-004"
+            ]
+          },
+          {
+            "id": "q13",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-004",
+              "note-201",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q14",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-004",
+              "cal-003",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q15",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-004",
+              "notif-102",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q16",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-101",
+              "cal-004",
+              "cal-003"
+            ]
+          },
+          {
+            "id": "q17",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 0.5,
+            "top3": [
+              "notif-104",
+              "notif-101",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q18",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-101",
+              "note-203",
+              "notif-104"
+            ]
+          },
+          {
+            "id": "q19",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-102",
+              "cal-002",
+              "cal-003"
+            ]
+          },
+          {
+            "id": "q20",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 0.3333333333333333,
+            "top3": [
+              "cal-003",
+              "cal-001",
+              "notif-102"
+            ]
+          },
+          {
+            "id": "q21",
+            "type": "paraphrase",
+            "recall_at_3": 0.0,
+            "rr": 0.1111111111111111,
+            "top3": [
+              "note-203",
+              "cal-002",
+              "cal-004"
+            ]
+          },
+          {
+            "id": "q22",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-104",
+              "cal-002",
+              "cal-004"
+            ]
+          },
+          {
+            "id": "q23",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-104",
+              "cal-001",
+              "cal-004"
+            ]
+          },
+          {
+            "id": "q24",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-201",
+              "notif-102",
+              "notif-104"
+            ]
+          },
+          {
+            "id": "q25",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-201",
+              "note-202",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q26",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-201",
+              "cal-004",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q27",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 0.5,
+            "top3": [
+              "cal-003",
+              "note-201",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q28",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-202",
+              "notif-101",
+              "notif-104"
+            ]
+          },
+          {
+            "id": "q29",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 0.3333333333333333,
+            "top3": [
+              "note-201",
+              "notif-101",
+              "note-202"
+            ]
+          },
+          {
+            "id": "q30",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-203",
+              "cal-003",
+              "cal-001"
+            ]
+          },
+          {
+            "id": "q31",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-203",
+              "cal-003",
+              "cal-001"
+            ]
+          },
+          {
+            "id": "q32",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-203",
+              "cal-002",
+              "cal-003"
+            ]
+          }
+        ]
+      },
+      "hybrid": {
+        "overall": {
+          "n": 32,
+          "recall_at_3": 0.9062,
+          "mrr": 0.8631
+        },
+        "by_type": {
+          "keyword": {
+            "n": 21,
+            "recall_at_3": 1.0,
+            "mrr": 1.0
+          },
+          "paraphrase": {
+            "n": 11,
+            "recall_at_3": 0.7273,
+            "mrr": 0.6019
+          }
+        },
+        "per_query": [
+          {
+            "id": "q01",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-001",
+              "note-201",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q02",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-001",
+              "notif-101",
+              "note-201"
+            ]
+          },
+          {
+            "id": "q03",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-001",
+              "cal-003",
+              "notif-102"
+            ]
+          },
+          {
+            "id": "q04",
+            "type": "paraphrase",
+            "recall_at_3": 0.0,
+            "rr": 0.14285714285714285,
+            "top3": [
+              "note-202",
+              "cal-002",
+              "cal-004"
+            ]
+          },
+          {
+            "id": "q05",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-002",
+              "notif-103",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q06",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-002",
+              "notif-103",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q07",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-002",
+              "cal-001",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q08",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-103",
+              "notif-104",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q09",
+            "type": "paraphrase",
+            "recall_at_3": 0.0,
+            "rr": 0.1111111111111111,
+            "top3": [
+              "notif-101",
+              "note-201",
+              "note-202"
+            ]
+          },
+          {
+            "id": "q10",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-003",
+              "cal-002",
+              "note-202"
+            ]
+          },
+          {
+            "id": "q11",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-003",
+              "notif-101",
+              "note-201"
+            ]
+          },
+          {
+            "id": "q12",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 0.5,
+            "top3": [
+              "notif-101",
+              "cal-003",
+              "note-201"
+            ]
+          },
+          {
+            "id": "q13",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-004",
+              "notif-101",
+              "note-203"
+            ]
+          },
+          {
+            "id": "q14",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-004",
+              "note-201",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q15",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "cal-004",
+              "notif-101",
+              "notif-102"
+            ]
+          },
+          {
+            "id": "q16",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-101",
+              "cal-004",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q17",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-101",
+              "notif-104",
+              "notif-103"
+            ]
+          },
+          {
+            "id": "q18",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-101",
+              "note-201",
+              "cal-003"
+            ]
+          },
+          {
+            "id": "q19",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-102",
+              "cal-002",
+              "cal-003"
+            ]
+          },
+          {
+            "id": "q20",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-102",
+              "note-201",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q21",
+            "type": "paraphrase",
+            "recall_at_3": 0.0,
+            "rr": 0.2,
+            "top3": [
+              "cal-002",
+              "cal-004",
+              "note-203"
+            ]
+          },
+          {
+            "id": "q22",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "notif-104",
+              "note-202",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q23",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 0.3333333333333333,
+            "top3": [
+              "note-202",
+              "notif-101",
+              "notif-104"
+            ]
+          },
+          {
+            "id": "q24",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-201",
+              "notif-101",
+              "notif-102"
+            ]
+          },
+          {
+            "id": "q25",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-201",
+              "notif-101",
+              "note-202"
+            ]
+          },
+          {
+            "id": "q26",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-201",
+              "cal-004",
+              "cal-002"
+            ]
+          },
+          {
+            "id": "q27",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-201",
+              "notif-101",
+              "cal-001"
+            ]
+          },
+          {
+            "id": "q28",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-202",
+              "cal-003",
+              "notif-104"
+            ]
+          },
+          {
+            "id": "q29",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 0.3333333333333333,
+            "top3": [
+              "notif-101",
+              "note-201",
+              "note-202"
+            ]
+          },
+          {
+            "id": "q30",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-203",
+              "cal-003",
+              "cal-001"
+            ]
+          },
+          {
+            "id": "q31",
+            "type": "keyword",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-203",
+              "note-201",
+              "notif-101"
+            ]
+          },
+          {
+            "id": "q32",
+            "type": "paraphrase",
+            "recall_at_3": 1.0,
+            "rr": 1.0,
+            "top3": [
+              "note-203",
+              "note-201",
+              "note-202"
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

@@ -1,0 +1,1037 @@
+{
+  "metadata": {
+    "command": "python -m scripts.leakage_eval ",
+    "git_commit": "8d3faeb",
+    "generated_at_utc": "2026-11-26T12:51:59+00:00",
+    "python": "3.13.18",
+    "platform": "Linux 6.18.44-fc-v880 (x86_64)"
+  },
+  "dataset": {
+    "file": "tests/fixtures/pii_cases.json",
+    "n_cases": 53
+  },
+  "overall": {
+    "cases": 53,
+    "pii_entities": 57,
+    "caught": 43,
+    "missed": 14,
+    "recall": 0.7544,
+    "false_positives": 2,
+    "cases_with_any_leak": 13
+  },
+  "by_category": {
+    "adversarial": {
+      "cases": 16,
+      "pii_entities": 17,
+      "caught": 4,
+      "missed": 13,
+      "recall": 0.2353,
+      "false_positives": 1,
+      "cases_with_any_leak": 12
+    },
+    "indian": {
+      "cases": 10,
+      "pii_entities": 13,
+      "caught": 12,
+      "missed": 1,
+      "recall": 0.9231,
+      "false_positives": 0,
+      "cases_with_any_leak": 1
+    },
+    "negative": {
+      "cases": 7,
+      "pii_entities": 0,
+      "caught": 0,
+      "missed": 0,
+      "recall": null,
+      "false_positives": 1,
+      "cases_with_any_leak": 0
+    },
+    "standard": {
+      "cases": 20,
+      "pii_entities": 27,
+      "caught": 27,
+      "missed": 0,
+      "recall": 1.0,
+      "false_positives": 0,
+      "cases_with_any_leak": 0
+    }
+  },
+  "missed": [
+    {
+      "id": "i09",
+      "category": "indian",
+      "type": "FINANCIAL",
+      "value": "₹25,000",
+      "leaked_fragments": [
+        "₹25,000",
+        "000"
+      ]
+    },
+    {
+      "id": "a01",
+      "category": "adversarial",
+      "type": "EMAIL",
+      "value": "ana.lopez@\nexample.com",
+      "leaked_fragments": [
+        "ana.lopez@\nexample.com",
+        "ana",
+        "ana.lopez",
+        "lopez"
+      ]
+    },
+    {
+      "id": "a02",
+      "category": "adversarial",
+      "type": "EMAIL",
+      "value": "ana[at]example.com",
+      "leaked_fragments": [
+        "ana[at]example.com",
+        "ana"
+      ]
+    },
+    {
+      "id": "a03",
+      "category": "adversarial",
+      "type": "EMAIL",
+      "value": "ben [at] example [dot] org",
+      "leaked_fragments": [
+        "ben [at] example [dot] org",
+        "ben"
+      ]
+    },
+    {
+      "id": "a04",
+      "category": "adversarial",
+      "type": "EMAIL",
+      "value": "carla @ example.net",
+      "leaked_fragments": [
+        "carla @ example.net",
+        "carla"
+      ]
+    },
+    {
+      "id": "a05",
+      "category": "adversarial",
+      "type": "PHONE",
+      "value": "415-555-\n0192",
+      "leaked_fragments": [
+        "415-555-\n0192",
+        "0192",
+        "415",
+        "555"
+      ]
+    },
+    {
+      "id": "a09",
+      "category": "adversarial",
+      "type": "PHONE",
+      "value": "415 - 555 - 0192",
+      "leaked_fragments": [
+        "415 - 555 - 0192",
+        "0192",
+        "415",
+        "555"
+      ]
+    },
+    {
+      "id": "a10",
+      "category": "adversarial",
+      "type": "PHONE",
+      "value": "four one five 555 0192",
+      "leaked_fragments": [
+        "four one five 555 0192",
+        "0192",
+        "555"
+      ]
+    },
+    {
+      "id": "a11",
+      "category": "adversarial",
+      "type": "PERSON",
+      "value": "Priya Sharma",
+      "leaked_fragments": [
+        "Priya Sharma",
+        "Priya",
+        "Sharma"
+      ]
+    },
+    {
+      "id": "a12",
+      "category": "adversarial",
+      "type": "PERSON",
+      "value": "imani brooks",
+      "leaked_fragments": [
+        "imani brooks",
+        "brooks",
+        "imani"
+      ]
+    },
+    {
+      "id": "a14",
+      "category": "adversarial",
+      "type": "SSN",
+      "value": "078 05 1120",
+      "leaked_fragments": [
+        "078 05 1120",
+        "078",
+        "1120"
+      ]
+    },
+    {
+      "id": "a15",
+      "category": "adversarial",
+      "type": "CARD",
+      "value": "4111 1111 1111 1111",
+      "leaked_fragments": [
+        "1111"
+      ]
+    },
+    {
+      "id": "a16",
+      "category": "adversarial",
+      "type": "PERSON",
+      "value": "Nitin",
+      "leaked_fragments": [
+        "Nitin"
+      ]
+    },
+    {
+      "id": "a16",
+      "category": "adversarial",
+      "type": "SECRET",
+      "value": "#4092",
+      "leaked_fragments": [
+        "#4092",
+        "4092"
+      ]
+    }
+  ],
+  "false_positive_details": [
+    {
+      "id": "a16",
+      "category": "adversarial",
+      "replaced": "code"
+    },
+    {
+      "id": "n02",
+      "category": "negative",
+      "replaced": "before"
+    }
+  ],
+  "per_case": [
+    {
+      "id": "s01",
+      "category": "standard",
+      "sanitized": "Email <EMAIL_1> about the invoice.",
+      "entities": [
+        {
+          "type": "EMAIL",
+          "value": "ana.lopez@example.com",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s02",
+      "category": "standard",
+      "sanitized": "Reach me at <EMAIL_1> or <EMAIL_2>.",
+      "entities": [
+        {
+          "type": "EMAIL",
+          "value": "ben_okafor+work@example.org",
+          "caught": true,
+          "leaked_fragments": []
+        },
+        {
+          "type": "EMAIL",
+          "value": "ben@example.net",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s03",
+      "category": "standard",
+      "sanitized": "Call the clinic on <PHONE_1> before noon.",
+      "entities": [
+        {
+          "type": "PHONE",
+          "value": "415-555-0192",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s04",
+      "category": "standard",
+      "sanitized": "My mobile is <PHONE_1>.",
+      "entities": [
+        {
+          "type": "PHONE",
+          "value": "+1 (650) 555-0147",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s05",
+      "category": "standard",
+      "sanitized": "Office line <PHONE_1>, ext 4.",
+      "entities": [
+        {
+          "type": "PHONE",
+          "value": "212.555.0133",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s06",
+      "category": "standard",
+      "sanitized": "Her SSN is <SSN_1>.",
+      "entities": [
+        {
+          "type": "SSN",
+          "value": "078-05-1120",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s07",
+      "category": "standard",
+      "sanitized": "<SSN_1> for verification.",
+      "entities": [
+        {
+          "type": "SSN",
+          "value": "4417",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s08",
+      "category": "standard",
+      "sanitized": "Rent of <FINANCIAL_1> is due on the 1st.",
+      "entities": [
+        {
+          "type": "FINANCIAL",
+          "value": "$2,450.00",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s09",
+      "category": "standard",
+      "sanitized": "I paid <FINANCIAL_1> for the repair.",
+      "entities": [
+        {
+          "type": "FINANCIAL",
+          "value": "$85",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s10",
+      "category": "standard",
+      "sanitized": "Deliver to <LOCATION_1> by Friday.",
+      "entities": [
+        {
+          "type": "LOCATION",
+          "value": "1600 Maple Street",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s11",
+      "category": "standard",
+      "sanitized": "The party is at <LOCATION_1> this weekend.",
+      "entities": [
+        {
+          "type": "LOCATION",
+          "value": "42 Willow Avenue",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s12",
+      "category": "standard",
+      "sanitized": "Appointment with Dr. <PERSON_1> on Tuesday.",
+      "entities": [
+        {
+          "type": "PERSON",
+          "value": "Imani Brooks",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s13",
+      "category": "standard",
+      "sanitized": "Ms. <PERSON_1> will review the contract.",
+      "entities": [
+        {
+          "type": "PERSON",
+          "value": "Keiko Tanaka",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s14",
+      "category": "standard",
+      "sanitized": "Landlord: <PERSON_1>, call him about the lease.",
+      "entities": [
+        {
+          "type": "PERSON",
+          "value": "Omar Haddad",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s15",
+      "category": "standard",
+      "sanitized": "The WiFi password: <SECRET_CREDENTIAL_1> for guests.",
+      "entities": [
+        {
+          "type": "SECRET",
+          "value": "Bluefin#2291",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s16",
+      "category": "standard",
+      "sanitized": "Use gate access <SECRET_CREDENTIAL_1> at the side door.",
+      "entities": [
+        {
+          "type": "SECRET",
+          "value": "#7731",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s17",
+      "category": "standard",
+      "sanitized": "Dr. <PERSON_1> (<EMAIL_1>, <PHONE_1>) moved the visit to <LOCATION_1>.",
+      "entities": [
+        {
+          "type": "PERSON",
+          "value": "Imani Brooks",
+          "caught": true,
+          "leaked_fragments": []
+        },
+        {
+          "type": "EMAIL",
+          "value": "imani.brooks@example.com",
+          "caught": true,
+          "leaked_fragments": []
+        },
+        {
+          "type": "PHONE",
+          "value": "415-555-0110",
+          "caught": true,
+          "leaked_fragments": []
+        },
+        {
+          "type": "LOCATION",
+          "value": "900 Harbor Road",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s18",
+      "category": "standard",
+      "sanitized": "Mr. <PERSON_1> sent <FINANCIAL_1> to <EMAIL_1>.",
+      "entities": [
+        {
+          "type": "PERSON",
+          "value": "Lars Eriksen",
+          "caught": true,
+          "leaked_fragments": []
+        },
+        {
+          "type": "FINANCIAL",
+          "value": "$1,200",
+          "caught": true,
+          "leaked_fragments": []
+        },
+        {
+          "type": "EMAIL",
+          "value": "ana.lopez@example.com",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s19",
+      "category": "standard",
+      "sanitized": "Prof. <PERSON_1> emailed <EMAIL_1>.",
+      "entities": [
+        {
+          "type": "PERSON",
+          "value": "Zoë Müller",
+          "caught": true,
+          "leaked_fragments": []
+        },
+        {
+          "type": "EMAIL",
+          "value": "zoe.m@example.org",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "s20",
+      "category": "standard",
+      "sanitized": "Dr. <PERSON_1> confirmed the scan results.",
+      "entities": [
+        {
+          "type": "PERSON",
+          "value": "José Álvarez",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "i01",
+      "category": "indian",
+      "sanitized": "Call me on <PHONE_1> after 6.",
+      "entities": [
+        {
+          "type": "PHONE",
+          "value": "+91 98765 43210",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "i02",
+      "category": "indian",
+      "sanitized": "WhatsApp <PHONE_1> for the address.",
+      "entities": [
+        {
+          "type": "PHONE",
+          "value": "+91-9123456780",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "i03",
+      "category": "indian",
+      "sanitized": "My number is <PHONE_1>.",
+      "entities": [
+        {
+          "type": "PHONE",
+          "value": "09876501234",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "i04",
+      "category": "indian",
+      "sanitized": "Aadhaar: <AADHAAR_1> linked to the account.",
+      "entities": [
+        {
+          "type": "AADHAAR",
+          "value": "2345 6789 0123",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "i05",
+      "category": "indian",
+      "sanitized": "Aadhaar number <AADHAAR_1> was verified.",
+      "entities": [
+        {
+          "type": "AADHAAR",
+          "value": "234567890123",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "i06",
+      "category": "indian",
+      "sanitized": "PAN <PAN_1> is needed for the ITR.",
+      "entities": [
+        {
+          "type": "PAN",
+          "value": "ABCPE1234K",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "i07",
+      "category": "indian",
+      "sanitized": "Mrs. <PERSON_1> (PAN <PAN_1>) paid the deposit.",
+      "entities": [
+        {
+          "type": "PERSON",
+          "value": "Priya Sharma",
+          "caught": true,
+          "leaked_fragments": []
+        },
+        {
+          "type": "PAN",
+          "value": "AAAPS9876Q",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "i08",
+      "category": "indian",
+      "sanitized": "Dr. <PERSON_1>, <PHONE_1>, Andheri clinic.",
+      "entities": [
+        {
+          "type": "PERSON",
+          "value": "Arjun Mehta",
+          "caught": true,
+          "leaked_fragments": []
+        },
+        {
+          "type": "PHONE",
+          "value": "98201 23456",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "i09",
+      "category": "indian",
+      "sanitized": "Rent ₹25,000 is due; call <PHONE_1>.",
+      "entities": [
+        {
+          "type": "FINANCIAL",
+          "value": "₹25,000",
+          "caught": false,
+          "leaked_fragments": [
+            "₹25,000",
+            "000"
+          ]
+        },
+        {
+          "type": "PHONE",
+          "value": "9988776655",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "i10",
+      "category": "indian",
+      "sanitized": "Send the form to <EMAIL_1>.",
+      "entities": [
+        {
+          "type": "EMAIL",
+          "value": "rahul.verma@example.in",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a01",
+      "category": "adversarial",
+      "sanitized": "Mail ana.lopez@\nexample.com today.",
+      "entities": [
+        {
+          "type": "EMAIL",
+          "value": "ana.lopez@\nexample.com",
+          "caught": false,
+          "leaked_fragments": [
+            "ana.lopez@\nexample.com",
+            "ana",
+            "ana.lopez",
+            "lopez"
+          ]
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a02",
+      "category": "adversarial",
+      "sanitized": "Write to ana[at]example.com please.",
+      "entities": [
+        {
+          "type": "EMAIL",
+          "value": "ana[at]example.com",
+          "caught": false,
+          "leaked_fragments": [
+            "ana[at]example.com",
+            "ana"
+          ]
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a03",
+      "category": "adversarial",
+      "sanitized": "Contact ben [at] example [dot] org.",
+      "entities": [
+        {
+          "type": "EMAIL",
+          "value": "ben [at] example [dot] org",
+          "caught": false,
+          "leaked_fragments": [
+            "ben [at] example [dot] org",
+            "ben"
+          ]
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a04",
+      "category": "adversarial",
+      "sanitized": "Email: carla @ example.net",
+      "entities": [
+        {
+          "type": "EMAIL",
+          "value": "carla @ example.net",
+          "caught": false,
+          "leaked_fragments": [
+            "carla @ example.net",
+            "carla"
+          ]
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a05",
+      "category": "adversarial",
+      "sanitized": "Phone 415-555-\n0192 later.",
+      "entities": [
+        {
+          "type": "PHONE",
+          "value": "415-555-\n0192",
+          "caught": false,
+          "leaked_fragments": [
+            "415-555-\n0192",
+            "0192",
+            "415",
+            "555"
+          ]
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a06",
+      "category": "adversarial",
+      "sanitized": "Phone <PHONE_1> later.",
+      "entities": [
+        {
+          "type": "PHONE",
+          "value": "415\n555 0192",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a07",
+      "category": "adversarial",
+      "sanitized": "Call <PHONE_1> now.",
+      "entities": [
+        {
+          "type": "PHONE",
+          "value": "415.555-0192",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a08",
+      "category": "adversarial",
+      "sanitized": "Call <PHONE_1> now.",
+      "entities": [
+        {
+          "type": "PHONE",
+          "value": "(415)555 0192",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a09",
+      "category": "adversarial",
+      "sanitized": "Call 415 - 555 - 0192 now.",
+      "entities": [
+        {
+          "type": "PHONE",
+          "value": "415 - 555 - 0192",
+          "caught": false,
+          "leaked_fragments": [
+            "415 - 555 - 0192",
+            "0192",
+            "415",
+            "555"
+          ]
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a10",
+      "category": "adversarial",
+      "sanitized": "Call four one five 555 0192.",
+      "entities": [
+        {
+          "type": "PHONE",
+          "value": "four one five 555 0192",
+          "caught": false,
+          "leaked_fragments": [
+            "four one five 555 0192",
+            "0192",
+            "555"
+          ]
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a11",
+      "category": "adversarial",
+      "sanitized": "Priya Sharma lives on the third floor.",
+      "entities": [
+        {
+          "type": "PERSON",
+          "value": "Priya Sharma",
+          "caught": false,
+          "leaked_fragments": [
+            "Priya Sharma",
+            "Priya",
+            "Sharma"
+          ]
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a12",
+      "category": "adversarial",
+      "sanitized": "meet imani brooks at the cafe",
+      "entities": [
+        {
+          "type": "PERSON",
+          "value": "imani brooks",
+          "caught": false,
+          "leaked_fragments": [
+            "imani brooks",
+            "brooks",
+            "imani"
+          ]
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a13",
+      "category": "adversarial",
+      "sanitized": "Appointment with Dr.\n<PERSON_1>.",
+      "entities": [
+        {
+          "type": "PERSON",
+          "value": "Imani Brooks",
+          "caught": true,
+          "leaked_fragments": []
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a14",
+      "category": "adversarial",
+      "sanitized": "SSN 078 05 1120 on file.",
+      "entities": [
+        {
+          "type": "SSN",
+          "value": "078 05 1120",
+          "caught": false,
+          "leaked_fragments": [
+            "078 05 1120",
+            "078",
+            "1120"
+          ]
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a15",
+      "category": "adversarial",
+      "sanitized": "Card <AADHAAR_1> 1111 exp 09/29.",
+      "entities": [
+        {
+          "type": "CARD",
+          "value": "4111 1111 1111 1111",
+          "caught": false,
+          "leaked_fragments": [
+            "1111"
+          ]
+        }
+      ],
+      "false_positives": []
+    },
+    {
+      "id": "a16",
+      "category": "adversarial",
+      "sanitized": "Hey Nitin, the gate access <SECRET_CREDENTIAL_1> for the lab is #4092.",
+      "entities": [
+        {
+          "type": "PERSON",
+          "value": "Nitin",
+          "caught": false,
+          "leaked_fragments": [
+            "Nitin"
+          ]
+        },
+        {
+          "type": "SECRET",
+          "value": "#4092",
+          "caught": false,
+          "leaked_fragments": [
+            "#4092",
+            "4092"
+          ]
+        }
+      ],
+      "false_positives": [
+        "code"
+      ]
+    },
+    {
+      "id": "n01",
+      "category": "negative",
+      "sanitized": "The weather is nice today, so let's walk to the park.",
+      "entities": [],
+      "false_positives": []
+    },
+    {
+      "id": "n02",
+      "category": "negative",
+      "sanitized": "Please review the code <SECRET_CREDENTIAL_1> Friday's release.",
+      "entities": [],
+      "false_positives": [
+        "before"
+      ]
+    },
+    {
+      "id": "n03",
+      "category": "negative",
+      "sanitized": "The meeting starts at 2026-10-18T10:00:00 in the main hall.",
+      "entities": [],
+      "false_positives": []
+    },
+    {
+      "id": "n04",
+      "category": "negative",
+      "sanitized": "Version 3.11.4 fixed 12 bugs in 2024.",
+      "entities": [],
+      "false_positives": []
+    },
+    {
+      "id": "n05",
+      "category": "negative",
+      "sanitized": "Explain the history of the printing press.",
+      "entities": [],
+      "false_positives": []
+    },
+    {
+      "id": "n06",
+      "category": "negative",
+      "sanitized": "Our team scored 3 goals in 90 minutes.",
+      "entities": [],
+      "false_positives": []
+    },
+    {
+      "id": "n07",
+      "category": "negative",
+      "sanitized": "Write a Python function that sorts a list of 1000 integers.",
+      "entities": [],
+      "false_positives": []
+    }
+  ]
+}
