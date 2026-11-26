@@ -12,3 +12,9 @@ Thumbs.db
 *.bin
 *.safetensors
 models/
+.ruff_cache/
+.hypothesis/
+.env
+*.egg-info/
+build/
+dist/
