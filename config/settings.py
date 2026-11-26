@@ -34,7 +34,13 @@ class ModelSettings(BaseModel):
         default="",
         description="Optional local GGUF path for llama.cpp fallback"
     )
-    embedding_dimension: int = Field(default=384, description="Embedding dimension for local sentence transformer")
+    embedding_dimension: int = Field(default=384, description="Embedding dimension (hashed and MiniLM are both 384)")
+    embedder: str = Field(
+        default="hashed",
+        description="'hashed' (default, offline hashed random projection) or 'minilm' "
+                    "(sentence-transformers/all-MiniLM-L6-v2; needs requirements-optional.txt). "
+                    "Overridden by the EMBEDDER environment variable.",
+    )
     pcc_endpoint: str = Field(default="http://127.0.0.1:8765/v1/enclave/chat", description="Simulated Private Cloud Compute endpoint")
     pcc_model_id: str = Field(default="pcc-cloud-reasoning-70b", description="Model served in the attested enclave")
 

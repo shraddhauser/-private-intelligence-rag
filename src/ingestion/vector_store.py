@@ -9,7 +9,7 @@ from typing import List, Dict, Any, Optional
 import numpy as np
 from pydantic import BaseModel
 from src.ingestion.personal_data import ContextDocument
-from src.ingestion.embeddings import LocalEmbeddingEngine
+from src.ingestion.embeddings import LocalEmbeddingEngine, get_embedder
 
 
 class SearchResult(BaseModel):
@@ -29,12 +29,14 @@ class LocalHybridVectorStore:
     """
     On-device Hybrid Vector Engine.
     Combines:
-      - Dense Cosine Similarity (via LocalEmbeddingEngine)
+      - Dense cosine similarity (hashed vectors by default, or MiniLM; see get_embedder)
       - Lexical BM25 ranking (exact keyword preservation)
+
+    search(alpha=1.0) is dense-only and search(alpha=0.0) is BM25-only.
     """
 
     def __init__(self, embedding_engine: Optional[LocalEmbeddingEngine] = None):
-        self.embedder = embedding_engine or LocalEmbeddingEngine()
+        self.embedder = embedding_engine or get_embedder()
         self.documents: Dict[str, ContextDocument] = {}
         self.embeddings: Dict[str, np.ndarray] = {}
         self.doc_tokens: Dict[str, List[str]] = {}
