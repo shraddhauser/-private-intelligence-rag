@@ -3,14 +3,15 @@ Interactive Rich Terminal Interface for Private Intelligence On-Device RAG.
 Demonstrates dual-tier routing, live personal indexing, reversible PII masking, and latency profiling.
 """
 
-import sys
-import time
+import argparse
+import logging
 import platform
 from rich.console import Console
 from rich.panel import Panel
 from rich.table import Table
 from rich.markdown import Markdown
 from rich.prompt import Prompt
+from rich.markup import escape
 from rich import box
 
 from src.ingestion.personal_data import PersonalContextLoader
@@ -53,7 +54,17 @@ def display_system_info(backend):
     console.print(table)
 
 
-def run_interactive_session():
+def parse_args(argv=None):
+    parser = argparse.ArgumentParser(description="Interactive Private Intelligence RAG demo.")
+    parser.add_argument(
+        "--backend", choices=["mock", "llama", "mlx"], default=None,
+        help="Local model backend (default: auto - MLX on Apple Silicon, llama if --model is given, else mock)",
+    )
+    parser.add_argument("--model", default=None, help="Path to a GGUF model file (llama backend)")
+    return parser.parse_args(argv)
+
+
+def run_interactive_session(backend_name=None, model_path=None):
     render_banner()
 
     # Step 1: Ingest Local Sandbox Data
@@ -62,11 +73,15 @@ def run_interactive_session():
         docs = loader.load_all()
         vector_store = LocalHybridVectorStore()
         vector_store.add_documents(docs)
-        backend = get_backend()
+        backend = get_backend(backend=backend_name, model_path=model_path)
         pcc_service = SimulatedPCCService()
         workflow = PrivateIntelligenceWorkflow(vector_store=vector_store, backend=backend, pcc_service=pcc_service)
 
-    console.print(f"[bold green][OK][/bold green] Indexed [bold cyan]{len(docs)}[/bold cyan] personal records into local hybrid vector store.\n")
+    console.print(f"[bold green][OK][/bold green] Indexed [bold cyan]{len(docs)}[/bold cyan] personal records into local hybrid vector store.")
+    if isinstance(backend, MockModelBackend):
+        console.print("[bold yellow]Active backend: mock (SIMULATED - no language model loaded)[/bold yellow]\n")
+    else:
+        console.print(f"[bold green]Active backend: {backend.__class__.__name__} ({escape(backend.model_id)})[/bold green]\n")
     display_system_info(backend)
 
     # Preset Sample Queries for Easy Exploration
@@ -79,7 +94,7 @@ def run_interactive_session():
 
     console.print("\n[bold yellow]Suggested Demo Queries:[/bold yellow]")
     for i, q in enumerate(sample_queries, 1):
-        tier_hint = "[dim green][Tier 1: Personal][/dim green]" if i < 4 else "[dim magenta][Tier 2: Cloud Fallback][/dim magenta]"
+        tier_hint = "[dim green]\\[Tier 1: Personal][/dim green]" if i < 4 else "[dim magenta]\\[Tier 2: Cloud Fallback][/dim magenta]"
         console.print(f"  [bold cyan]{i}.[/bold cyan] {q} {tier_hint}")
 
     console.print("\n[dim]Type a query number (1-4), enter your own query, or type 'exit' to quit.[/dim]\n")
@@ -108,10 +123,10 @@ def run_interactive_session():
         
         # 1. Classification & Tier Info
         tier_style = "bold green" if state.execution_tier == 1 else "bold magenta"
-        tier_badge = "TIER 1 (STRICTLY ON-DEVICE)" if state.execution_tier == 1 else "TIER 2 (PRIVATE CLOUD COMPUTE FALLBACK)"
+        tier_badge = "TIER 1 (STRICTLY ON-DEVICE)" if state.execution_tier == 1 else "TIER 2 (SIMULATED CLOUD, PII SCRUBBED)"
         console.print(f"[{tier_style}][*] {tier_badge}[/{tier_style}]")
         console.print(f"[dim]Intent:[/dim] {state.classification.intent}  |  [dim]Confidence:[/dim] {state.classification.confidence * 100:.0f}%")
-        console.print(f"[dim]Rationale:[/dim] {state.classification.rationale}")
+        console.print(f"[dim]Rationale:[/dim] {escape(state.classification.rationale)}")
 
         # 2. Privacy & Redaction Vault (if Tier 2)
         if state.execution_tier == 2 and state.entity_vault_manifest:
@@ -119,11 +134,11 @@ def run_interactive_session():
             vault_table.add_column("Pseudonym Token Sent to Cloud", style="yellow")
             vault_table.add_column("Raw Value (Preserved On-Device Only)", style="red")
             for token, raw in state.entity_vault_manifest.items():
-                vault_table.add_row(token, raw)
+                vault_table.add_row(escape(token), escape(raw))
             console.print(vault_table)
 
         # 3. Final Safe Answer
-        console.print(Panel(state.final_answer, title="[bold white]Generated Response[/bold white]", border_style="green" if state.execution_tier == 1 else "magenta"))
+        console.print(Panel(escape(state.final_answer), title="[bold white]Generated Response[/bold white]", border_style="green" if state.execution_tier == 1 else "magenta"))
 
         # 4. Latency & Hardware Metrics
         metrics = state.generation_metrics
@@ -160,4 +175,6 @@ def run_interactive_session():
 
 
 if __name__ == "__main__":
-    run_interactive_session()
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
+    args = parse_args()
+    run_interactive_session(backend_name=args.backend, model_path=args.model)
