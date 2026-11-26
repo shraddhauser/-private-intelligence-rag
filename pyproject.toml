@@ -1,0 +1,7 @@
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not slow and not requires_weights'"
+markers = [
+    "slow: long-running tests (skipped by default)",
+    "requires_weights: needs downloaded model weights (skipped by default)",
+]
