@@ -1,3 +1,33 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "private-intelligence-rag"
+version = "1.0.0"
+description = "Privacy-first on-device RAG assistant: local SLM, hybrid retrieval, reversible PII scrubbing before cloud calls"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "rich==15.0.0",
+    "numpy==2.4.6",
+    "pydantic==2.14.4",
+    "fastapi==0.165.0",
+    "uvicorn==0.54.0",
+    "httpx==0.28.1",
+    "scikit-learn==1.9.1",
+    "psutil==7.2.2",
+]
+
+[project.optional-dependencies]
+minilm = ["sentence-transformers==3.3.1"]
+llama = ["llama-cpp-python==0.3.5"]
+dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "hypothesis==6.170.17", "ruff==0.17.6", "pre-commit==4.7.0"]
+
+[tool.setuptools.packages.find]
+include = ["src*", "config*", "scripts*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-m 'not slow and not requires_weights'"
