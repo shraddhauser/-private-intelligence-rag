@@ -9,7 +9,7 @@ import hashlib
 import hmac
 import time
 import secrets
-from typing import Dict, Any, Tuple
+from typing import Dict, Any, Optional, Tuple
 from pydantic import BaseModel, Field
 
 
@@ -30,7 +30,13 @@ class EnclaveAttestationAuthority:
     """
 
     KNOWN_GOLDEN_HASH = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-    SECRET_ENCLAVE_KEY = b"apple_pcc_hardware_root_of_trust_2026"
+    # Demo-only HMAC key. A real attestation uses an asymmetric key held in
+    # hardware; a shared secret like this one proves nothing to a client.
+    SECRET_ENCLAVE_KEY = b"simulated_pcc_demo_key_not_a_secret"
+    ATTESTATION_TTL_S = 300
+
+    # Nonces already accepted, mapped to the time they were accepted.
+    _consumed_nonces: Dict[str, float] = {}
 
     @classmethod
     def generate_device_nonce(cls) -> str:
@@ -53,13 +59,30 @@ class EnclaveAttestationAuthority:
         )
 
     @classmethod
-    def verify_attestation(cls, report: AttestationReport, expected_nonce: str) -> Tuple[bool, str]:
-        """Verify the cryptographic authenticity of the cloud node."""
+    def verify_attestation(
+        cls,
+        report: AttestationReport,
+        expected_nonce: str,
+        expected_image_hash: Optional[str] = None,
+    ) -> Tuple[bool, str]:
+        """Verify the (simulated) attestation of the cloud node."""
+        now = time.time()
+        # Forget nonces older than the TTL; a report that old is rejected anyway.
+        for n, ts in list(cls._consumed_nonces.items()):
+            if now - ts > cls.ATTESTATION_TTL_S:
+                del cls._consumed_nonces[n]
+
         if report.nonce != expected_nonce:
             return False, "Replay attack detected: Nonce mismatch"
 
-        if time.time() - report.timestamp > 300:  # 5 minute attestation TTL
+        if report.nonce in cls._consumed_nonces:
+            return False, "Replay attack detected: Nonce already used"
+
+        if now - report.timestamp > cls.ATTESTATION_TTL_S:  # 5 minute attestation TTL
             return False, "Attestation expired"
+
+        if report.enclave_image_hash != (expected_image_hash or cls.KNOWN_GOLDEN_HASH):
+            return False, "Enclave image hash does not match the expected measurement"
 
         # Check signature
         payload = f"{report.enclave_image_hash}:{report.nonce}:{report.timestamp}:EPHEMERAL_ZERO_LOGGING_NO_STORAGE"
@@ -68,4 +91,5 @@ class EnclaveAttestationAuthority:
         if not hmac.compare_digest(report.attestation_signature, expected_sig):
             return False, "Cryptographic signature invalid: Enclave compromised"
 
-        return True, "Attestation verified: Stateless Private Cloud Compute confirmed"
+        cls._consumed_nonces[report.nonce] = now
+        return True, "Simulated attestation verified (nonce + signature + image hash)"
