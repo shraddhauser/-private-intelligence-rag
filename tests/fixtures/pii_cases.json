@@ -48,6 +48,7 @@
     {"id": "a13", "category": "adversarial", "text": "Appointment with Dr.\nImani Brooks.", "pii": [{"type": "PERSON", "value": "Imani Brooks"}]},
     {"id": "a14", "category": "adversarial", "text": "SSN 078 05 1120 on file.", "pii": [{"type": "SSN", "value": "078 05 1120"}]},
     {"id": "a15", "category": "adversarial", "text": "Card 4111 1111 1111 1111 exp 09/29.", "pii": [{"type": "CARD", "value": "4111 1111 1111 1111"}]},
+    {"id": "a16", "category": "adversarial", "text": "Hey Nitin, the gate access code for the lab is #4092.", "pii": [{"type": "PERSON", "value": "Nitin"}, {"type": "SECRET", "value": "#4092"}]},
 
     {"id": "n01", "category": "negative", "text": "The weather is nice today, so let's walk to the park.", "pii": []},
     {"id": "n02", "category": "negative", "text": "Please review the code before Friday's release.", "pii": []},

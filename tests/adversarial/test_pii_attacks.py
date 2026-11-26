@@ -83,3 +83,11 @@ def test_phone_partly_spelled_out():
 @pytest.mark.xfail(strict=True, reason=KNOWN_LIMITATION)
 def test_name_without_title():
     assert _leaks("Priya Sharma lives here", ["Priya", "Sharma"]) == []
+
+
+# ---- Found in the demo's own Tier 2 payload ------------------------------------
+
+@pytest.mark.xfail(strict=True, reason=KNOWN_LIMITATION)
+def test_gate_code_after_keyword_phrase():
+    # "gate access code ... is #4092": the pattern captures the word "code", not the code.
+    assert _leaks("the gate access code for the lab is #4092.", ["#4092"]) == []
