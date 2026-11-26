@@ -1,4 +1,6 @@
 """
+Simulates Apple Private Cloud Compute concepts; no real enclave or network call.
+
 Simulated Hardware Attestation and Non-Retention Verification for Private Cloud Compute (PCC).
 Mimics Apple's Secure Enclave cryptographic proof verifying cloud runtime integrity.
 """

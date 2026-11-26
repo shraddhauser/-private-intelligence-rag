@@ -1,4 +1,6 @@
 """
+Simulates Apple Private Cloud Compute concepts; no real enclave or network call.
+
 Simulated Private Cloud Compute (PCC) Service.
 Enforces stateless execution, zero data retention, and strict input PII rejection.
 """
