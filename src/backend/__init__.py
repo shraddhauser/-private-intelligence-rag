@@ -2,6 +2,7 @@ from src.backend.base import BaseModelBackend, GenerationResult, GenerationMetri
 from src.backend.factory import get_backend
 from src.backend.mlx_backend import MLXModelBackend
 from src.backend.llama_backend import LlamaModelBackend
+from src.backend.mock_backend import MockModelBackend
 
 __all__ = [
     "BaseModelBackend",
@@ -10,4 +11,5 @@ __all__ = [
     "get_backend",
     "MLXModelBackend",
     "LlamaModelBackend",
+    "MockModelBackend",
 ]

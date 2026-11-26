@@ -15,6 +15,10 @@ class GenerationMetrics(BaseModel):
     total_latency_ms: float = Field(default=0.0, description="Total wall-clock execution time")
     memory_rss_mb: float = Field(default=0.0, description="Resident Set Size (RAM) consumed")
     metal_peak_memory_mb: Optional[float] = Field(default=None, description="Peak Metal unified memory allocation (Apple Silicon only)")
+    simulated: bool = Field(
+        default=False,
+        description="True when the numbers come from a mock/simulated component and are NOT real measurements",
+    )
 
 
 class GenerationResult(BaseModel):

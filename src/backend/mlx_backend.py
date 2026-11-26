@@ -28,7 +28,9 @@ class MLXModelBackend(BaseModelBackend):
       - 4-bit group-wise quantized weight loading directly into Metal unified memory.
       - Zero-copy tensor sharing between CPU and Metal GPU / Neural Engine.
       - Metal memory tracking (get_active_memory & get_peak_memory).
-      - Direct streaming for sub-50ms Time-To-First-Token (TTFT).
+      - Streaming generation so Time-To-First-Token (TTFT) can be measured.
+
+    Not exercised in CI (MLX needs Apple Silicon).
     """
 
     def __init__(self, model_id: str = "mlx-community/Llama-3.2-3B-Instruct-4bit", max_tokens: int = 512, temperature: float = 0.2):
@@ -85,13 +87,15 @@ class MLXModelBackend(BaseModelBackend):
             if first_token_time is None:
                 first_token_time = time.perf_counter()
             token_count += 1
-            generated_chunks.append(chunk)
+            # Newer mlx-lm versions yield GenerationResponse objects instead of str.
+            generated_chunks.append(getattr(chunk, "text", chunk))
 
         end_time = time.perf_counter()
         total_latency_ms = (end_time - start_time) * 1000
         ttft_ms = ((first_token_time or end_time) - start_time) * 1000
-        generation_duration = max(end_time - (first_token_time or start_time), 0.001)
-        tokens_per_sec = token_count / generation_duration if token_count > 0 else 0.0
+        # Decode throughput: tokens after the first, divided by the time after the first.
+        decode_s = end_time - (first_token_time or end_time)
+        tokens_per_sec = (token_count - 1) / decode_s if token_count > 1 and decode_s > 0 else 0.0
 
         # Query Metal unified memory stats if supported
         metal_peak_mb = None
@@ -119,13 +123,14 @@ class MLXModelBackend(BaseModelBackend):
             self.load()
 
         formatted_prompt = self._format_chat_prompt(prompt, system_prompt)
-        yield from mlx_stream(
+        for chunk in mlx_stream(
             self.model,
             self.tokenizer,
             prompt=formatted_prompt,
             max_tokens=self.max_tokens,
             temp=self.temperature
-        )
+        ):
+            yield getattr(chunk, "text", chunk)
 
     def get_memory_usage_mb(self) -> float:
         return self._process.memory_info().rss / (1024 * 1024)
