@@ -6,7 +6,7 @@ import types
 
 import pytest
 
-from scripts import benchmark_real, eval_retrieval, leakage_eval
+from scripts import benchmark_real, eval_retrieval, leakage_eval, update_readme_results
 
 
 def test_retrieval_metrics():
@@ -90,6 +90,7 @@ class _FakeLlama:
 
 
 def test_benchmark_real_end_to_end_with_fake_llama(tmp_path, monkeypatch):
+    monkeypatch.setattr(_FakeLlama, "resets", 0)
     fake = types.ModuleType("llama_cpp")
     fake.Llama = _FakeLlama
     fake.__version__ = "fake"
@@ -109,3 +110,15 @@ def test_benchmark_real_end_to_end_with_fake_llama(tmp_path, monkeypatch):
     assert saved["prefix_cache_reuse"] is not None
     assert _FakeLlama.resets == 5  # reset only in the cold series
     assert payload["hardware"]["threads_used"] >= 1
+
+
+def test_readme_table_renders_a_benchmark_file(tmp_path, monkeypatch):
+    test_benchmark_real_end_to_end_with_fake_llama(tmp_path, monkeypatch)
+    monkeypatch.setattr(update_readme_results, "RESULTS_DIR", tmp_path)
+    block = "\n".join(update_readme_results.benchmark_section())
+    assert "results/benchmark_test.json" in block
+    assert "TODO(measure)" not in block
+
+
+def test_readme_results_block_is_up_to_date():
+    assert update_readme_results.main(["--check"]) == 0
