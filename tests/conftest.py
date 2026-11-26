@@ -15,6 +15,8 @@ def _offline_defaults(monkeypatch):
     monkeypatch.setenv("BACKEND_TYPE", "mock")
     monkeypatch.setenv("EMBEDDER", "hashed")
     monkeypatch.delenv("GGUF_MODEL_PATH", raising=False)
+    monkeypatch.delenv("CLOUD_BACKEND", raising=False)
+    monkeypatch.delenv("CLOUD_API_KEY", raising=False)
     # Attestation remembers used nonces at class level; isolate tests.
     EnclaveAttestationAuthority._consumed_nonces.clear()
     yield

@@ -18,7 +18,7 @@ from src.ingestion.personal_data import PersonalContextLoader
 from src.ingestion.vector_store import LocalHybridVectorStore
 from src.backend.factory import get_backend
 from src.backend.mock_backend import MockModelBackend
-from src.pcc.server import SimulatedPCCService
+from src.pcc.cloud_client import get_cloud_service
 from src.orchestrator.workflow import PrivateIntelligenceWorkflow
 
 
@@ -61,10 +61,14 @@ def parse_args(argv=None):
         help="Local model backend (default: auto - MLX on Apple Silicon, llama if --model is given, else mock)",
     )
     parser.add_argument("--model", default=None, help="Path to a GGUF model file (llama backend)")
+    parser.add_argument(
+        "--cloud", choices=["simulated", "openai"], default=None,
+        help="Tier 2 service (default: CLOUD_BACKEND env or 'simulated'). 'openai' needs CLOUD_API_KEY.",
+    )
     return parser.parse_args(argv)
 
 
-def run_interactive_session(backend_name=None, model_path=None):
+def run_interactive_session(backend_name=None, model_path=None, cloud_name=None):
     render_banner()
 
     # Step 1: Ingest Local Sandbox Data
@@ -74,7 +78,7 @@ def run_interactive_session(backend_name=None, model_path=None):
         vector_store = LocalHybridVectorStore()
         vector_store.add_documents(docs)
         backend = get_backend(backend=backend_name, model_path=model_path)
-        pcc_service = SimulatedPCCService()
+        pcc_service = get_cloud_service(cloud_name)
         workflow = PrivateIntelligenceWorkflow(vector_store=vector_store, backend=backend, pcc_service=pcc_service)
 
     console.print(f"[bold green][OK][/bold green] Indexed [bold cyan]{len(docs)}[/bold cyan] personal records into local hybrid vector store.")
@@ -82,6 +86,8 @@ def run_interactive_session(backend_name=None, model_path=None):
         console.print("[bold yellow]Active backend: mock (SIMULATED - no language model loaded)[/bold yellow]\n")
     else:
         console.print(f"[bold green]Active backend: {backend.__class__.__name__} ({escape(backend.model_id)})[/bold green]\n")
+    cloud_label = "simulated PCC (templated, no model)" if pcc_service.simulated else f"real API ({pcc_service.model})"
+    console.print(f"[dim]Tier 2 cloud service: {escape(cloud_label)}[/dim]\n")
     display_system_info(backend)
 
     # Preset Sample Queries for Easy Exploration
@@ -123,7 +129,7 @@ def run_interactive_session(backend_name=None, model_path=None):
         
         # 1. Classification & Tier Info
         tier_style = "bold green" if state.execution_tier == 1 else "bold magenta"
-        tier_badge = "TIER 1 (STRICTLY ON-DEVICE)" if state.execution_tier == 1 else "TIER 2 (SIMULATED CLOUD, PII SCRUBBED)"
+        tier_badge = "TIER 1 (STRICTLY ON-DEVICE)" if state.execution_tier == 1 else "TIER 2 (CLOUD, PII SCRUBBED)"
         console.print(f"[{tier_style}][*] {tier_badge}[/{tier_style}]")
         console.print(f"[dim]Intent:[/dim] {state.classification.intent}  |  [dim]Confidence:[/dim] {state.classification.confidence * 100:.0f}%")
         console.print(f"[dim]Rationale:[/dim] {escape(state.classification.rationale)}")
@@ -156,9 +162,10 @@ def run_interactive_session(backend_name=None, model_path=None):
             metrics_table.add_column("RAM Consumed", style="cyan")
             metrics_table.add_column("Attestation", style="green")
 
+            local = state.execution_tier == 1
             metrics_table.add_row(
-                f"{metrics.time_to_first_token_ms:.1f} ms",
-                f"{metrics.tokens_per_second:.1f} tokens/s",
+                f"{metrics.time_to_first_token_ms:.1f} ms" if local else "n/a (not streamed)",
+                f"{metrics.tokens_per_second:.1f} tokens/s" if local else "n/a",
                 f"{metrics.total_latency_ms:.1f} ms",
                 f"{metrics.memory_rss_mb:.1f} MB",
                 "simulated: verified" if state.attestation_verified else "n/a (local)"
@@ -177,4 +184,4 @@ def run_interactive_session(backend_name=None, model_path=None):
 if __name__ == "__main__":
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
     args = parse_args()
-    run_interactive_session(backend_name=args.backend, model_path=args.model)
+    run_interactive_session(backend_name=args.backend, model_path=args.model, cloud_name=args.cloud)

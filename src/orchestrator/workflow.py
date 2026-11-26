@@ -178,26 +178,31 @@ class PrivateIntelligenceWorkflow:
 
         pcc_resp = self.pcc_service.process_request(pcc_req)
 
-        # Cryptographic attestation verification on return
-        is_valid, msg = EnclaveAttestationAuthority.verify_attestation(
-            pcc_resp.attestation,
-            expected_nonce=device_nonce
-        )
+        # Simulated attestation check. A real cloud API returns no attestation,
+        # so there is nothing to verify and the state says so.
+        if pcc_resp.attestation is not None:
+            is_valid, msg = EnclaveAttestationAuthority.verify_attestation(
+                pcc_resp.attestation,
+                expected_nonce=device_nonce
+            )
+        else:
+            is_valid, msg = False, "No attestation (real cloud API, not an enclave)"
 
         state.attestation_verified = is_valid
         state.raw_response_text = pcc_resp.response_text
         duration_ms = (time.perf_counter() - t0) * 1000
 
-        # The PCC service is simulated (templated text, no model), so its
-        # latency is not a model measurement. Throughput is not reported.
+        # The simulated PCC returns templated text, so its latency is not a model
+        # measurement. A real cloud call is not streamed, so TTFT and throughput
+        # are not reported; total_latency_ms is the measured round trip.
         state.generation_metrics = GenerationMetrics(
-            time_to_first_token_ms=round(pcc_resp.enclave_latency_ms, 2),
+            time_to_first_token_ms=0.0,
             tokens_per_second=0.0,
             total_tokens=len(pcc_resp.response_text.split()),
             total_latency_ms=round(duration_ms, 2),
             memory_rss_mb=round(self.backend.get_memory_usage_mb(), 2),
             metal_peak_memory_mb=None,
-            simulated=True,
+            simulated=pcc_resp.simulated,
         )
 
         state.step_traces.append(
@@ -205,7 +210,13 @@ class PrivateIntelligenceWorkflow:
                 step_name="CallPCCEnclave",
                 timestamp=t0,
                 duration_ms=round(duration_ms, 2),
-                details={"attestation_verified": is_valid, "enclave_latency_ms": pcc_resp.enclave_latency_ms}
+                details={
+                    "attestation_verified": is_valid,
+                    "attestation_message": msg,
+                    "cloud_model": pcc_resp.model_name,
+                    "simulated": pcc_resp.simulated,
+                    "latency_ms": pcc_resp.enclave_latency_ms,
+                }
             )
         )
 
