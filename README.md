@@ -1,6 +1,7 @@
 <p align="center"><img src="docs/images/banner.svg" alt="Private Intelligence RAG" width="100%"></p>
 
 <p align="center">
+  <a href="https://github.com/shraddhauser/-private-intelligence-rag/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/shraddhauser/-private-intelligence-rag/actions/workflows/ci.yml/badge.svg"></a>
   <img alt="Python 3.11+" src="https://img.shields.io/badge/python-3.11%2B-3776AB">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-A78BFA">
 </p>
