@@ -9,6 +9,10 @@ import numpy as np
 from pydantic import BaseModel, Field
 
 
+class PrivacyBudgetExceeded(RuntimeError):
+    """Raised when a query would spend more epsilon than the remaining budget."""
+
+
 class DPNoiseReport(BaseModel):
     """Telemetry report describing injected differential privacy noise."""
     epsilon_spent: float
@@ -42,15 +46,19 @@ class DifferentialPrivacyEngine:
           Scale b = sensitivity / epsilon
           noise ~ Laplace(0, b)
         """
-        if epsilon > self.remaining_budget:
-            # Privacy budget warning: clamp to remaining budget
-            epsilon = max(0.01, self.remaining_budget)
+        if epsilon <= 0:
+            raise ValueError("epsilon must be positive")
+        if epsilon > self.remaining_budget + 1e-9:
+            # Refuse instead of silently spending past the budget.
+            raise PrivacyBudgetExceeded(
+                f"Requested epsilon {epsilon} exceeds remaining budget {self.remaining_budget:.4f}"
+            )
 
         scale = sensitivity_delta / max(epsilon, 1e-6)
         noise = float(np.random.laplace(loc=0.0, scale=scale))
         noisy_val = value + noise
 
-        self.remaining_budget -= epsilon
+        self.remaining_budget = max(0.0, self.remaining_budget - epsilon)
         self.total_queries += 1
 
         report = DPNoiseReport(

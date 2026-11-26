@@ -13,7 +13,7 @@ from src.backend.base import BaseModelBackend, GenerationMetrics
 from src.backend.factory import get_backend
 from src.privacy.entity_vault import EphemeralEntityVault
 from src.privacy.pii_scrubber import PIIScrubber
-from src.privacy.differential_privacy import DifferentialPrivacyEngine
+from src.privacy.differential_privacy import DifferentialPrivacyEngine, PrivacyBudgetExceeded
 from src.pcc.attestation import EnclaveAttestationAuthority
 from src.pcc.server import SimulatedPCCService, PCCInferenceRequest
 
@@ -79,10 +79,16 @@ class PrivateIntelligenceWorkflow:
         results = self.vector_store.search(state.raw_query, top_k=2)
         state.retrieved_documents = results
 
-        # Perturb retrieval scores using differential privacy (Laplace noise)
+        # Laplace noise on the retrieval scores, with epsilon budget accounting.
+        # The noisy scores are reported in the trace only; ranking uses the raw scores.
         noisy_scores = []
+        budget_exhausted = False
         for r in results:
-            noisy_val, report = self.dp_engine.apply_laplace_noise(r.combined_score, epsilon=self.dp_epsilon)
+            try:
+                noisy_val, report = self.dp_engine.apply_laplace_noise(r.combined_score, epsilon=self.dp_epsilon)
+            except PrivacyBudgetExceeded:
+                budget_exhausted = True
+                break
             state.differential_privacy_reports.append(report)
             noisy_scores.append(noisy_val)
 
@@ -96,7 +102,11 @@ class PrivateIntelligenceWorkflow:
                 step_name="LocalHybridRetrieval",
                 timestamp=t0,
                 duration_ms=round(duration_ms, 2),
-                details={"docs_retrieved": len(results), "dp_noise_injected": len(noisy_scores)}
+                details={
+                    "docs_retrieved": len(results),
+                    "dp_noise_injected": len(noisy_scores),
+                    "dp_budget_exhausted": budget_exhausted,
+                }
             )
         )
 
