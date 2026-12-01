@@ -22,7 +22,7 @@ dependencies = [
 
 [project.optional-dependencies]
 minilm = ["sentence-transformers==3.3.1"]
-llama = ["llama-cpp-python==0.3.5"]
+llama = ["llama-cpp-python==0.3.38"]
 dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "hypothesis==6.170.17", "ruff==0.17.6", "pre-commit==4.7.0"]
 
 [tool.setuptools.packages.find]
