@@ -6,7 +6,7 @@
     {"id": "s03", "category": "standard", "text": "Call the clinic on 415-555-0192 before noon.", "pii": [{"type": "PHONE", "value": "415-555-0192"}]},
     {"id": "s04", "category": "standard", "text": "My mobile is +1 (650) 555-0147.", "pii": [{"type": "PHONE", "value": "+1 (650) 555-0147"}]},
     {"id": "s05", "category": "standard", "text": "Office line 212.555.0133, ext 4.", "pii": [{"type": "PHONE", "value": "212.555.0133"}]},
-    {"id": "s06", "category": "standard", "text": "Her SSN is 078-05-1120.", "pii": [{"type": "SSN", "value": "078-05-1120"}]},
+    {"id": "s06", "category": "standard", "text": "Her SSN is 123-45-6789.", "pii": [{"type": "SSN", "value": "123-45-6789"}]},
     {"id": "s07", "category": "standard", "text": "SSN last 4: 4417 for verification.", "pii": [{"type": "SSN", "value": "4417"}]},
     {"id": "s08", "category": "standard", "text": "Rent of $2,450.00 is due on the 1st.", "pii": [{"type": "FINANCIAL", "value": "$2,450.00"}]},
     {"id": "s09", "category": "standard", "text": "I paid $85 for the repair.", "pii": [{"type": "FINANCIAL", "value": "$85"}]},
@@ -46,7 +46,7 @@
     {"id": "a11", "category": "adversarial", "text": "Priya Sharma lives on the third floor.", "pii": [{"type": "PERSON", "value": "Priya Sharma"}]},
     {"id": "a12", "category": "adversarial", "text": "meet imani brooks at the cafe", "pii": [{"type": "PERSON", "value": "imani brooks"}]},
     {"id": "a13", "category": "adversarial", "text": "Appointment with Dr.\nImani Brooks.", "pii": [{"type": "PERSON", "value": "Imani Brooks"}]},
-    {"id": "a14", "category": "adversarial", "text": "SSN 078 05 1120 on file.", "pii": [{"type": "SSN", "value": "078 05 1120"}]},
+    {"id": "a14", "category": "adversarial", "text": "SSN 123 45 6789 on file.", "pii": [{"type": "SSN", "value": "123 45 6789"}]},
     {"id": "a15", "category": "adversarial", "text": "Card 4111 1111 1111 1111 exp 09/29.", "pii": [{"type": "CARD", "value": "4111 1111 1111 1111"}]},
     {"id": "a16", "category": "adversarial", "text": "Hey Nitin, the gate access code for the lab is #4092.", "pii": [{"type": "PERSON", "value": "Nitin"}, {"type": "SECRET", "value": "#4092"}]},
 
