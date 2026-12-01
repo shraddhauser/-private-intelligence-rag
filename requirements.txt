@@ -3,7 +3,7 @@ rich==15.0.0
 numpy==2.4.6
 pydantic==2.14.4
 fastapi==0.165.0
-uvicorn==0.54.0
+uvicorn==0.55.0
 httpx==0.28.1
 scikit-learn==1.9.1
 psutil==7.2.2
