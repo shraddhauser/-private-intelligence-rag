@@ -1,24 +1,62 @@
 """
-On-Device Embedding Engine for Local Vector Operations.
-Provides fast, zero-network, local dense vector embeddings.
+Hashed-vector embedding engine (the default, dependency-free "dense" side).
+
+This is NOT a learned embedding model. It hashes word unigrams, bigrams and
+character 3-grams into 1024 buckets and applies a fixed random projection down
+to 384 dimensions. It captures lexical and sub-word overlap, not meaning, so
+paraphrases with no shared words are not matched.
+
+For a real semantic embedder set ``EMBEDDER=minilm`` (see
+``src/ingestion/st_embeddings.py``). Use ``get_embedder()`` to pick one.
 """
 
-import math
+import os
 import re
-from typing import List
+import zlib
+from typing import List, Optional
+
 import numpy as np
+
+VALID_EMBEDDERS = ("hashed", "minilm")
+
+
+def _stable_hash(text: str) -> int:
+    # Python's built-in hash() is salted per process (PYTHONHASHSEED), which made
+    # vectors differ between runs. crc32 is stable across processes and machines.
+    return zlib.crc32(text.encode("utf-8"))
+
+
+def get_embedder(name: Optional[str] = None, dimension: int = 384):
+    """
+    Return the embedding engine named by ``name``, the ``EMBEDDER`` environment
+    variable, or ``config.settings`` (default ``"hashed"``).
+    """
+    if name is None:
+        name = os.environ.get("EMBEDDER")
+    if name is None:
+        from config.settings import settings
+        name = settings.model.embedder
+    name = name.lower().strip()
+    if name == "hashed":
+        return LocalEmbeddingEngine(dimension=dimension)
+    if name == "minilm":
+        from src.ingestion.st_embeddings import SentenceTransformerEmbeddingEngine
+        return SentenceTransformerEmbeddingEngine()
+    raise ValueError(f"Unknown embedder {name!r}; expected one of {VALID_EMBEDDERS}")
 
 
 class LocalEmbeddingEngine:
     """
-    On-device vector embedding generator.
-    Produces deterministic 384-dimensional normalized unit vectors locally.
-    Designed for zero-dependency edge execution with sub-millisecond per-sentence latency.
+    Hashed random-projection embedder.
+    Produces deterministic 384-dimensional L2-normalised vectors with no model
+    weights and no network access.
     """
+
+    name = "hashed"
 
     def __init__(self, dimension: int = 384):
         self.dimension = dimension
-        # Deterministic projection seeds for consistent hash-based semantic embedding
+        # Fixed seed so the projection (and therefore every vector) is reproducible
         rng = np.random.RandomState(42)
         self._projection_matrix = rng.randn(dimension, 1024).astype(np.float32)
 
@@ -40,15 +78,15 @@ class LocalEmbeddingEngine:
         # Bag-of-ngrams feature hashing into 1024 sparse buckets
         sparse_vec = np.zeros(1024, dtype=np.float32)
         for i, token in enumerate(tokens):
-            h1 = hash(token) % 1024
+            h1 = _stable_hash(token) % 1024
             sparse_vec[h1] += 1.0
             # Bi-grams
             if i < len(tokens) - 1:
-                h2 = hash(f"{token}_{tokens[i+1]}") % 1024
+                h2 = _stable_hash(f"{token}_{tokens[i+1]}") % 1024
                 sparse_vec[h2] += 1.5
             # Character 3-grams for subword matching
             for c in range(len(token) - 2):
-                h3 = hash(token[c:c+3]) % 1024
+                h3 = _stable_hash(token[c:c+3]) % 1024
                 sparse_vec[h3] += 0.5
 
         # Dense projection into 384 dimensions

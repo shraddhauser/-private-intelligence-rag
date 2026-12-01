@@ -2,7 +2,7 @@
 Tests for local hybrid vector store and ingestion.
 """
 
-from src.ingestion.personal_data import PersonalContextLoader, ContextDocument
+from src.ingestion.personal_data import PersonalContextLoader
 from src.ingestion.vector_store import LocalHybridVectorStore
 
 

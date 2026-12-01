@@ -3,13 +3,13 @@
     "id": "note-201",
     "title": "Apartment Lease & Landlord Contacts",
     "last_modified": "2026-10-10T16:20:00",
-    "content": "Landlord: David Miller (phone: 650-555-8821, email: david.miller.realty@gmail.com). Monthly rent is $3,800 due on the 1st via Zelle to payments@millerproperties.com. WiFi router admin password is 'AppleSiliconM4!'.",
+    "content": "Landlord: David Miller (phone: 650-555-8821, email: david.miller.realty@example.net). Monthly rent is $3,800 due on the 1st via Zelle to payments@example.net. WiFi router admin password is 'AppleSiliconM4!'.",
     "category": "Personal & Credentials",
     "sensitivity": "HIGH"
   },
   {
     "id": "note-202",
-    "title": "Edge RAG Engineering Strategy for Apple Interview",
+    "title": "Edge RAG Engineering Strategy for Interview",
     "last_modified": "2026-10-15T22:10:00",
     "content": "Key interview talking points:\n1. Memory Pressure: On Apple Silicon, 3B models in 4-bit group-wise quantization consume ~1.8GB unified memory. This prevents iOS Jetsam kills under a 2.5GB ceiling.\n2. Unified Memory Architecture (UMA): Metal buffers allow zero-copy tensor sharing between CPU and GPU/ANE.\n3. Differential Privacy: Using Laplace noise on retrieval confidence scores guarantees epsilon-differential privacy against inversion attacks.\n4. Simulated PCC: Reversible PII token substitution strips person names and addresses before cloud reasoning.",
     "category": "Technical & Interview Prep",
@@ -19,7 +19,7 @@
     "id": "note-203",
     "title": "Tax Filing 2025 Summary",
     "last_modified": "2026-09-28T14:05:00",
-    "content": "SSN last 4: 9812. Total charitable donations: $4,200 to Electronic Frontier Foundation. CPA: Robert Chang at rchang@bayareacpa.org.",
+    "content": "SSN last 4: 9812. Total charitable donations: $4,200 to Electronic Frontier Foundation. CPA: Robert Chang at rchang@example.org.",
     "category": "Tax & Financial",
     "sensitivity": "CONFIDENTIAL"
   }

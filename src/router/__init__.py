@@ -1,4 +1,4 @@
-from src.router.classifier import QueryTierClassifier, ClassificationDecision
+from src.router.classifier import ClassificationDecision, QueryTierClassifier
 
 __all__ = [
     "QueryTierClassifier",

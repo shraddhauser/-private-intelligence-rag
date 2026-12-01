@@ -3,15 +3,19 @@ Apple MLX Backend for On-Device SLM Inference on Apple Silicon (M1/M2/M3/M4).
 Utilizes unified memory architecture (UMA) and Metal Performance Shaders via mlx-lm.
 """
 
-import time
 import os
-import psutil
+import time
 from typing import Iterator, Optional
-from src.backend.base import BaseModelBackend, GenerationResult, GenerationMetrics
+
+import psutil
+
+from src.backend.base import BaseModelBackend, GenerationMetrics, GenerationResult
 
 try:
     import mlx.core as mx
-    from mlx_lm import load, generate as mlx_gen, stream_generate as mlx_stream
+    from mlx_lm import generate as mlx_gen
+    from mlx_lm import load
+    from mlx_lm import stream_generate as mlx_stream
     MLX_AVAILABLE = True
 except ImportError:
     MLX_AVAILABLE = False
@@ -28,7 +32,9 @@ class MLXModelBackend(BaseModelBackend):
       - 4-bit group-wise quantized weight loading directly into Metal unified memory.
       - Zero-copy tensor sharing between CPU and Metal GPU / Neural Engine.
       - Metal memory tracking (get_active_memory & get_peak_memory).
-      - Direct streaming for sub-50ms Time-To-First-Token (TTFT).
+      - Streaming generation so Time-To-First-Token (TTFT) can be measured.
+
+    Not exercised in CI (MLX needs Apple Silicon).
     """
 
     def __init__(self, model_id: str = "mlx-community/Llama-3.2-3B-Instruct-4bit", max_tokens: int = 512, temperature: float = 0.2):
@@ -44,7 +50,7 @@ class MLXModelBackend(BaseModelBackend):
                 "Apple MLX requires Apple Silicon (M-series chip) running macOS with `pip install mlx mlx-lm`. "
                 "Please use the fallback LlamaModelBackend or MockModelBackend."
             )
-        
+
         # Load model & tokenizer into unified memory with 4-bit weights
         self.model, self.tokenizer = load(
             self.model_id,
@@ -60,7 +66,7 @@ class MLXModelBackend(BaseModelBackend):
                 messages.append({"role": "system", "content": system_prompt})
             messages.append({"role": "user", "content": prompt})
             return self.tokenizer.apply_chat_template(messages, tokenize=False, add_generation_prompt=True)
-        
+
         sys = f"<|im_start|>system\n{system_prompt}<|im_end|>\n" if system_prompt else ""
         return f"{sys}<|im_start|>user\n{prompt}<|im_end|>\n<|im_start|>assistant\n"
 
@@ -85,13 +91,15 @@ class MLXModelBackend(BaseModelBackend):
             if first_token_time is None:
                 first_token_time = time.perf_counter()
             token_count += 1
-            generated_chunks.append(chunk)
+            # Newer mlx-lm versions yield GenerationResponse objects instead of str.
+            generated_chunks.append(getattr(chunk, "text", chunk))
 
         end_time = time.perf_counter()
         total_latency_ms = (end_time - start_time) * 1000
         ttft_ms = ((first_token_time or end_time) - start_time) * 1000
-        generation_duration = max(end_time - (first_token_time or start_time), 0.001)
-        tokens_per_sec = token_count / generation_duration if token_count > 0 else 0.0
+        # Decode throughput: tokens after the first, divided by the time after the first.
+        decode_s = end_time - (first_token_time or end_time)
+        tokens_per_sec = (token_count - 1) / decode_s if token_count > 1 and decode_s > 0 else 0.0
 
         # Query Metal unified memory stats if supported
         metal_peak_mb = None
@@ -119,13 +127,14 @@ class MLXModelBackend(BaseModelBackend):
             self.load()
 
         formatted_prompt = self._format_chat_prompt(prompt, system_prompt)
-        yield from mlx_stream(
+        for chunk in mlx_stream(
             self.model,
             self.tokenizer,
             prompt=formatted_prompt,
             max_tokens=self.max_tokens,
             temp=self.temperature
-        )
+        ):
+            yield getattr(chunk, "text", chunk)
 
     def get_memory_usage_mb(self) -> float:
         return self._process.memory_info().rss / (1024 * 1024)

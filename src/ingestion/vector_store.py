@@ -5,11 +5,13 @@ Runs completely in-memory with zero cloud connectivity.
 
 import math
 import re
-from typing import List, Dict, Any, Optional
+from typing import Any, Dict, List, Optional
+
 import numpy as np
 from pydantic import BaseModel
+
+from src.ingestion.embeddings import LocalEmbeddingEngine, get_embedder
 from src.ingestion.personal_data import ContextDocument
-from src.ingestion.embeddings import LocalEmbeddingEngine
 
 
 class SearchResult(BaseModel):
@@ -29,12 +31,14 @@ class LocalHybridVectorStore:
     """
     On-device Hybrid Vector Engine.
     Combines:
-      - Dense Cosine Similarity (via LocalEmbeddingEngine)
+      - Dense cosine similarity (hashed vectors by default, or MiniLM; see get_embedder)
       - Lexical BM25 ranking (exact keyword preservation)
+
+    search(alpha=1.0) is dense-only and search(alpha=0.0) is BM25-only.
     """
 
     def __init__(self, embedding_engine: Optional[LocalEmbeddingEngine] = None):
-        self.embedder = embedding_engine or LocalEmbeddingEngine()
+        self.embedder = embedding_engine or get_embedder()
         self.documents: Dict[str, ContextDocument] = {}
         self.embeddings: Dict[str, np.ndarray] = {}
         self.doc_tokens: Dict[str, List[str]] = {}
@@ -64,18 +68,24 @@ class LocalHybridVectorStore:
         if self.doc_lengths:
             self.avg_doc_len = sum(self.doc_lengths.values()) / len(self.doc_lengths)
 
+    def idf(self, token: str) -> float:
+        """BM25 inverse document frequency (0.0 for an unseen token)."""
+        if token not in self.inverted_index:
+            return 0.0
+        n_docs = len(self.documents)
+        df = len(self.inverted_index[token])
+        return math.log((n_docs - df + 0.5) / (df + 0.5) + 1.0)
+
     def _compute_bm25_score(self, query_tokens: List[str], doc_id: str, k1: float = 1.5, b: float = 0.75) -> float:
         """Compute BM25 score for a document given query tokens."""
         score = 0.0
         doc_tokens = self.doc_tokens.get(doc_id, [])
         doc_len = self.doc_lengths.get(doc_id, 0)
-        n_docs = len(self.documents)
 
         for token in query_tokens:
             if token not in self.inverted_index:
                 continue
-            df = len(self.inverted_index[token])
-            idf = math.log((n_docs - df + 0.5) / (df + 0.5) + 1.0)
+            idf = self.idf(token)
             tf = doc_tokens.count(token)
             denom = tf + k1 * (1.0 - b + b * (doc_len / (self.avg_doc_len or 1.0)))
             score += idf * ((tf * (k1 + 1.0)) / (denom or 1.0))

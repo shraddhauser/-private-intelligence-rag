@@ -1,6 +1,6 @@
+from src.privacy.differential_privacy import DifferentialPrivacyEngine, DPNoiseReport, PrivacyBudgetExceeded
 from src.privacy.entity_vault import EphemeralEntityVault
 from src.privacy.pii_scrubber import PIIScrubber, ScrubResult
-from src.privacy.differential_privacy import DifferentialPrivacyEngine, DPNoiseReport
 
 __all__ = [
     "EphemeralEntityVault",
@@ -8,4 +8,5 @@ __all__ = [
     "ScrubResult",
     "DifferentialPrivacyEngine",
     "DPNoiseReport",
+    "PrivacyBudgetExceeded",
 ]
