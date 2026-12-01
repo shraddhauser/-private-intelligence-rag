@@ -1,10 +1,10 @@
 {
   "metadata": {
     "command": "python -m scripts.leakage_eval ",
-    "git_commit": "8d3faeb",
-    "generated_at_utc": "2026-11-26T12:51:59+00:00",
+    "git_commit": "5a10005",
+    "generated_at_utc": "2026-12-01T16:38:24+00:00",
     "python": "3.13.18",
-    "platform": "Linux 6.18.44-fc-v880 (x86_64)"
+    "platform": "Linux 6.18.44-fc-v1045 (x86_64)"
   },
   "dataset": {
     "file": "tests/fixtures/pii_cases.json",
@@ -171,11 +171,11 @@
       "id": "a14",
       "category": "adversarial",
       "type": "SSN",
-      "value": "078 05 1120",
+      "value": "123 45 6789",
       "leaked_fragments": [
-        "078 05 1120",
-        "078",
-        "1120"
+        "123 45 6789",
+        "123",
+        "6789"
       ]
     },
     {
@@ -303,7 +303,7 @@
       "entities": [
         {
           "type": "SSN",
-          "value": "078-05-1120",
+          "value": "123-45-6789",
           "caught": true,
           "leaked_fragments": []
         }
@@ -924,16 +924,16 @@
     {
       "id": "a14",
       "category": "adversarial",
-      "sanitized": "SSN 078 05 1120 on file.",
+      "sanitized": "SSN 123 45 6789 on file.",
       "entities": [
         {
           "type": "SSN",
-          "value": "078 05 1120",
+          "value": "123 45 6789",
           "caught": false,
           "leaked_fragments": [
-            "078 05 1120",
-            "078",
-            "1120"
+            "123 45 6789",
+            "123",
+            "6789"
           ]
         }
       ],

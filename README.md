@@ -107,11 +107,11 @@ python -m scripts.update_readme_results
 
 | Embedder | Mode | Recall@3 | MRR | Recall@3 keyword / paraphrase |
 |---|---|---|---|---|
-| hashed | bm25 only | 0.906 | 0.866 | 1.000 / 0.727 |
-| hashed | dense only | 0.891 | 0.829 | 0.976 / 0.727 |
-| hashed | hybrid | 0.906 | 0.863 | 1.000 / 0.727 |
+| hashed | bm25 only | 0.906 | 0.866 | 1.000 / 0.625 |
+| hashed | dense only | 0.891 | 0.829 | 0.979 / 0.625 |
+| hashed | hybrid | 0.906 | 0.863 | 1.000 / 0.625 |
 
-Source: `results/retrieval_eval.json` (commit `8d3faeb`), produced by `python -m scripts.eval_retrieval`.
+Source: `results/retrieval_eval.json` (commit `5a10005`), produced by `python -m scripts.eval_retrieval`.
 `minilm` not in this file: sentence-transformers not installed (pip install -r requirements-optional.txt). `TODO(measure)`: `pip install -r requirements-optional.txt && python -m scripts.eval_retrieval`.
 
 ### PII scrubbing
@@ -126,7 +126,7 @@ Source: `results/retrieval_eval.json` (commit `8d3faeb`), produced by `python -m
 | standard | 20 | 27 | 27 | 0 | 1.000 | 0 |
 | **overall** | 53 | 57 | 43 | 14 | 0.754 | 2 |
 
-Source: `results/leakage_eval.json` (commit `8d3faeb`), produced by `python -m scripts.leakage_eval`. Each missed case is listed in that file and in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
+Source: `results/leakage_eval.json` (commit `5a10005`), produced by `python -m scripts.leakage_eval`. Each missed case is listed in that file and in [docs/THREAT_MODEL.md](docs/THREAT_MODEL.md).
 
 <!-- RESULTS:END -->
 
